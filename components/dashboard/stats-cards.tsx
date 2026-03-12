@@ -1,6 +1,6 @@
 "use client";
 
-import { Users, Mail, Star, TrendingUp } from "lucide-react";
+import { Users, Mail, Star, TrendingUp, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Lead = {
@@ -13,24 +13,35 @@ type Lead = {
 export function StatsCards({ leads }: { leads: Lead[] }) {
   const total = leads.length;
   const newLeads = leads.filter(l => l.status === "NEW").length;
+  const ready = leads.filter(l => l.status === "READY").length;
   const contacted = leads.filter(l => l.status === "CONTACTED" || l.status === "REPLIED").length;
   const clients = leads.filter(l => l.status === "CLIENT").length;
   const emailsSent = leads.reduce((acc, l) => acc + (l.emails?.length || 0), 0);
 
   const stats = [
     { 
-      label: "Total Leads", 
+      label: "Total", 
       value: total, 
       icon: Users,
       color: "text-blue-400",
       bg: "bg-blue-500/10",
+      border: "border-blue-500/20",
     },
     { 
       label: "New", 
       value: newLeads, 
       icon: Star,
-      color: "text-yellow-400",
-      bg: "bg-yellow-500/10",
+      color: "text-amber-400",
+      bg: "bg-amber-500/10",
+      border: "border-amber-500/20",
+    },
+    { 
+      label: "Ready", 
+      value: ready, 
+      icon: Clock,
+      color: "text-cyan-400",
+      bg: "bg-cyan-500/10",
+      border: "border-cyan-500/20",
     },
     { 
       label: "Contacted", 
@@ -38,6 +49,7 @@ export function StatsCards({ leads }: { leads: Lead[] }) {
       icon: Mail,
       color: "text-purple-400",
       bg: "bg-purple-500/10",
+      border: "border-purple-500/20",
     },
     { 
       label: "Clients", 
@@ -45,30 +57,26 @@ export function StatsCards({ leads }: { leads: Lead[] }) {
       icon: TrendingUp,
       color: "text-green-400",
       bg: "bg-green-500/10",
-    },
-    { 
-      label: "Emails Sent", 
-      value: emailsSent, 
-      icon: Mail,
-      color: "text-orange-400",
-      bg: "bg-orange-500/10",
+      border: "border-green-500/20",
     },
   ];
 
   return (
-    <div className="grid grid-cols-5 gap-2 px-4 py-2 border-b border-zinc-800/50 bg-zinc-900/30">
+    <div className="grid grid-cols-5 gap-3 px-4 py-3 border-b border-zinc-800/50 bg-zinc-900/30">
       {stats.map((stat) => (
         <div
           key={stat.label}
           className={cn(
-            "flex items-center gap-2 px-3 py-1.5 rounded-lg",
-            stat.bg
+            "flex items-center gap-3 px-4 py-2.5 rounded-xl border backdrop-blur-sm",
+            stat.bg, stat.border
           )}
         >
-          <stat.icon className={cn("h-4 w-4", stat.color)} />
+          <div className={cn("p-2 rounded-lg bg-zinc-900/50", stat.color)}>
+            <stat.icon className="h-4 w-4" />
+          </div>
           <div className="flex flex-col">
-            <span className="text-xs text-zinc-500">{stat.label}</span>
-            <span className="text-sm font-semibold text-white">{stat.value}</span>
+            <span className="text-[10px] font-medium text-zinc-500 uppercase tracking-wide">{stat.label}</span>
+            <span className="text-lg font-bold text-white">{stat.value}</span>
           </div>
         </div>
       ))}
