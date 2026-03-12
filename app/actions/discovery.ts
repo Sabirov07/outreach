@@ -27,6 +27,7 @@ export async function saveDiscoveredLeads(
     phone?: string;
     address?: string;
     rating?: number;
+    reviewCount?: number;
     country?: string;
   }>
 ) {
