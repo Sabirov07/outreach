@@ -116,3 +116,27 @@ export async function deleteLeads(ids: string[]) {
   revalidatePath("/dashboard");
   return { success: true };
 }
+
+export async function importLeadsFromCSV(leads: Array<{
+  companyName: string;
+  website?: string;
+  email?: string;
+  country?: string;
+  industry?: string;
+  notes?: string;
+}>) {
+  const created = await prisma.lead.createMany({
+    data: leads.map(lead => ({
+      companyName: lead.companyName,
+      website: lead.website || null,
+      email: lead.email || null,
+      country: lead.country || null,
+      industry: lead.industry || null,
+      notes: lead.notes || null,
+      status: "NEW",
+      priority: "MEDIUM",
+    })),
+  });
+  revalidatePath("/dashboard");
+  return created;
+}
