@@ -30,7 +30,7 @@
     "next": "16.1.6",
     "openai": "^6.27.0",
     "papaparse": "^5.5.3",
-    "prisma": "^7.5.0",
+    "prisma": "^6.19.2",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-dropzone": "^15.0.0",
