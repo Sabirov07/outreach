@@ -54,89 +54,65 @@ export async function getLead(id: string) {
   });
 }
 
+export async function getLeadsForPipeline() {
+  return prisma.lead.findMany({
+    orderBy: [{ status: "asc" }, { priority: "desc" }, { createdAt: "desc" }],
+  });
+}
+
 export async function createLead(data: {
   companyName: string;
-  website?: string;
-  websiteQuality?: WebsiteQuality;
-  email?: string;
-  phone?: string;
-  country?: string;
-  industry?: string;
-  status?: LeadStatus;
-  priority?: Priority;
-  notes?: string;
-  googleRating?: number;
-  googlePlaceId?: string;
+  website?: string | null;
+  websiteQuality?: string;
+  email?: string | null;
+  phone?: string | null;
+  country?: string | null;
+  industry?: string | null;
+  priority?: string;
+  notes?: string | null;
+  googleRating?: number | null;
+  googlePlaceId?: string | null;
 }) {
   const lead = await prisma.lead.create({ data });
   revalidatePath("/dashboard");
   return lead;
 }
 
-export async function updateLead(
-  id: string,
-  data: Partial<{
-    companyName: string;
-    website: string;
-    websiteQuality: WebsiteQuality;
-    email: string;
-    phone: string;
-    country: string;
-    industry: string;
-    status: LeadStatus;
-    priority: Priority;
-    notes: string;
-    lastContacted: Date;
-  }>
-) {
-  const lead = await prisma.lead.update({ where: { id }, data });
+export async function updateLead(id: string, data: {
+  companyName?: string;
+  website?: string | null;
+  websiteQuality?: string;
+  email?: string | null;
+  phone?: string | null;
+  country?: string | null;
+  industry?: string | null;
+  status?: string;
+  priority?: string;
+  notes?: string | null;
+  googleRating?: number | null;
+  lastContacted?: Date | null;
+}) {
+  const lead = await prisma.lead.update({
+    where: { id },
+    data,
+  });
   revalidatePath("/dashboard");
-  revalidatePath("/pipeline");
   return lead;
 }
 
-export async function deleteLead(id: string) {
-  await prisma.lead.delete({ where: { id } });
+export async function updateLeadStatus(id: string, status: string) {
+  const lead = await prisma.lead.update({
+    where: { id },
+    data: { status, lastContacted: new Date() },
+  });
   revalidatePath("/dashboard");
+  return lead;
 }
 
 export async function deleteLeads(ids: string[]) {
-  await prisma.lead.deleteMany({ where: { id: { in: ids } } });
-  revalidatePath("/dashboard");
-}
-
-export async function updateLeadStatus(id: string, status: LeadStatus) {
-  return updateLead(id, { status });
-}
-
-export async function getLeadsForPipeline() {
-  return prisma.lead.findMany({
-    orderBy: { createdAt: "desc" },
-    include: { emails: { take: 1, orderBy: { sentAt: "desc" } } },
-  });
-}
-
-export async function importLeadsFromCSV(
-  rows: Array<{
-    companyName: string;
-    website?: string;
-    email?: string;
-    country?: string;
-    notes?: string;
-    industry?: string;
-  }>
-) {
-  const created = await prisma.lead.createMany({
-    data: rows.map((row) => ({
-      companyName: row.companyName,
-      website: row.website || null,
-      email: row.email || null,
-      country: row.country || null,
-      notes: row.notes || null,
-      industry: row.industry || null,
-    })),
-    skipDuplicates: true,
+  await prisma.lead.deleteMany({
+    where: { id: { in: ids } },
   });
   revalidatePath("/dashboard");
-  return created;
+  return { success: true };
 }

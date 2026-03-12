@@ -3,23 +3,8 @@ import { KanbanBoard } from "@/components/pipeline/kanban-board";
 
 export const dynamic = "force-dynamic";
 
-const MOCK_PIPELINE_LEADS = [
-  { id: "1", companyName: "PH Delta", status: "NEW", priority: "HIGH", websiteQuality: "NO_WEBSITE" },
-  { id: "2", companyName: "Dick Inter", status: "CONTACTED", priority: "HIGH", websiteQuality: "OLD" },
-  { id: "3", companyName: "Kamil Hibner", status: "READY", priority: "MEDIUM", websiteQuality: "NO_WEBSITE" },
-  { id: "4", companyName: "Wihub", status: "NEW", priority: "LOW", websiteQuality: "NO_WEBSITE" },
-  { id: "5", companyName: "Mika Fresh", status: "REPLIED", priority: "MEDIUM", websiteQuality: "NO_WEBSITE" },
-  { id: "6", companyName: "Glas-Pol", status: "CLIENT", priority: "HIGH", websiteQuality: "BAD" },
-];
-
 export default async function PipelinePage() {
-  let leads;
-  
-  try {
-    leads = await getLeadsForPipeline();
-  } catch (e) {
-    leads = MOCK_PIPELINE_LEADS;
-  }
+  const leads = await getLeadsForPipeline();
 
   return (
     <div className="flex h-full flex-col">

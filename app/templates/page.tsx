@@ -3,20 +3,9 @@ import { TemplatesClient } from "@/components/templates/templates-client";
 
 export const dynamic = "force-dynamic";
 
-const MOCK_TEMPLATES = [
-  { id: "1", name: "Initial Outreach", subject: "Quick question about {{company}}", body: "Hi {{name}},\n\nI noticed {{company}} could benefit from a better online presence.\n\nWould you be open to a quick chat?\n\nBest,\n{{sender}}", category: "outreach", createdAt: new Date() },
-  { id: "2", name: "Follow Up", subject: "Following up on my previous email", body: "Hi {{name}},\n\nJust wanted to follow up on my last email.\n\nLet me know if you're interested.\n\nBest,\n{{sender}}", category: "follow-up", createdAt: new Date() },
-];
-
 export default async function TemplatesPage() {
-  let templates;
-  
-  try {
-    await seedDefaultTemplates();
-    templates = await getTemplates();
-  } catch (e) {
-    templates = MOCK_TEMPLATES;
-  }
+  await seedDefaultTemplates();
+  const templates = await getTemplates();
 
   return (
     <div className="flex h-full flex-col">

@@ -4,24 +4,8 @@ import { StatsCards } from "@/components/dashboard/stats-cards";
 
 export const dynamic = "force-dynamic";
 
-// Mock data when database is not connected
-const MOCK_LEADS = [
-  { id: "1", companyName: "PH Delta", website: null, websiteQuality: "NO_WEBSITE", email: "kontakt@phdelta.pl", phone: "+48 123 456 789", country: "Poland", industry: "Food Distribution", status: "NEW", priority: "HIGH", notes: "Food & pet products", googleRating: 4.5, lastContacted: null, createdAt: new Date(), emails: [], followUps: [] },
-  { id: "2", companyName: "Dick Inter", website: "dickinter.pl", websiteQuality: "OLD", email: "biuro@dickinter.pl", phone: "+48 111 222 333", country: "Poland", industry: "Food Distribution", status: "CONTACTED", priority: "HIGH", notes: "Nestle, Pudliszki distributor", googleRating: 4.2, lastContacted: new Date(Date.now() - 86400000 * 2), createdAt: new Date(), emails: [{id: "1", subject: "Intro email", sentAt: new Date(Date.now() - 86400000 * 2), type: "outbound"}], followUps: [] },
-  { id: "3", companyName: "Kamil Hibner Krab", website: null, websiteQuality: "NO_WEBSITE", email: "handel@khibner.pl", phone: "+48 444 555 666", country: "Poland", industry: "Seafood Distribution", status: "READY", priority: "MEDIUM", notes: "Fish & seafood", googleRating: 4.8, lastContacted: null, createdAt: new Date(), emails: [], followUps: [] },
-  { id: "4", companyName: "Wihub", website: null, websiteQuality: "NO_WEBSITE", email: "info@wihub.pl", phone: "+48 777 888 999", country: "Poland", industry: "Fruit & Vegetable", status: "NEW", priority: "LOW", notes: "Fruits & vegetables", googleRating: 4.0, lastContacted: null, createdAt: new Date(), emails: [], followUps: [] },
-  { id: "5", companyName: "Mika Fresh", website: null, websiteQuality: "NO_WEBSITE", email: "biuro@mikafresh.pl", phone: "+48 000 111 222", country: "Poland", industry: "Fresh Produce", status: "NEW", priority: "MEDIUM", notes: "Fresh produce distributor", googleRating: 3.9, lastContacted: null, createdAt: new Date(), emails: [], followUps: [] },
-];
-
 export default async function DashboardPage() {
-  let leads;
-  
-  try {
-    leads = await getLeads();
-  } catch (e) {
-    // Use mock data if database not connected
-    leads = MOCK_LEADS;
-  }
+  const leads = await getLeads();
 
   return (
     <div className="flex h-full flex-col">
