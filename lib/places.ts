@@ -20,7 +20,9 @@ export async function searchPlaces(query: string): Promise<PlaceResult[]> {
   const searchData = await searchRes.json();
 
   if (searchData.status !== "OK" && searchData.status !== "ZERO_RESULTS") {
-    throw new Error(`Places API error: ${searchData.status}`);
+    throw new Error(
+      `Places API error: ${searchData.status}${searchData.error_message ? " — " + searchData.error_message : ""}`
+    );
   }
 
   const places: PlaceResult[] = [];
