@@ -4,8 +4,8 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
-  title: "YOURWEBPAGE.EU — Outreach Platform",
-  description: "Internal sales & outreach platform for YOURWEBPAGE.EU",
+  title: "Outreach — YourWebpage",
+  description: "Internal sales & outreach platform",
 };
 
 export default function RootLayout({
@@ -14,10 +14,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pl" className="dark">
-      <body className="flex h-screen overflow-hidden bg-zinc-950 text-zinc-100">
+    <html lang="en" className="dark">
+      <body className="flex h-screen overflow-hidden bg-zinc-950 text-zinc-100 antialiased">
         <Sidebar />
-        <main className="flex-1 overflow-hidden">{children}</main>
+        <main className="flex-1 overflow-hidden">
+          {children}
+        </main>
         <Toaster
           theme="dark"
           position="bottom-right"
