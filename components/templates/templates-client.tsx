@@ -6,12 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { Dialog, DialogTitle } from "@/components/ui/dialog";
-import {
-  createTemplate,
-  updateTemplate,
-  deleteTemplate,
-} from "@/app/actions/templates";
-import { Plus, Edit2, Trash2, FileText } from "lucide-react";
+import { createTemplate, updateTemplate, deleteTemplate } from "@/app/actions/templates";
+import { Plus, Edit2, Trash2, FileText, Mail, Globe } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -25,8 +21,8 @@ type Template = {
 };
 
 const LANG_OPTIONS = [
-  { value: "pl", label: "Polish" },
-  { value: "en", label: "English" },
+  { value: "pl", label: "🇵🇱 Polish" },
+  { value: "en", label: "🇬🇧 English" },
 ];
 
 const TYPE_OPTIONS = [
@@ -34,210 +30,200 @@ const TYPE_OPTIONS = [
   { value: "followup", label: "Follow-up" },
 ];
 
-const emptyForm = {
-  name: "",
-  language: "pl",
-  subject: "",
-  body: "",
-  type: "outreach",
-};
+const emptyForm = { name: "", language: "pl", subject: "", body: "", type: "outreach" };
 
 export function TemplatesClient({ initialTemplates }: { initialTemplates: Template[] }) {
   const [templates, setTemplates] = useState(initialTemplates);
   const [selected, setSelected] = useState<Template | null>(templates[0] || null);
-  const [editing, setEditing] = useState(false);
+  const [editTarget, setEditTarget] = useState<Template | null>(null);
+  const [showNew, setShowNew] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
 
-  const openNew = () => {
-    setForm(emptyForm);
-    setEditing(true);
-  };
-
-  const openEdit = (t: Template) => {
-    setForm({ name: t.name, language: t.language, subject: t.subject, body: t.body, type: t.type });
-    setSelected(t);
-    setEditing(true);
-  };
+  const openNew = () => { setForm(emptyForm); setEditTarget(null); setShowNew(true); };
+  const openEdit = (t: Template) => { setForm({ name: t.name, language: t.language, subject: t.subject, body: t.body, type: t.type }); setEditTarget(t); setShowNew(true); };
 
   const handleSave = async () => {
-    if (!form.name || !form.subject || !form.body) {
-      toast.error("Fill all fields");
-      return;
-    }
+    if (!form.name || !form.subject || !form.body) { toast.error("Fill all fields"); return; }
     setSaving(true);
     try {
-      if (selected && editing && templates.find((t) => t.id === selected.id)) {
-        const updated = await updateTemplate(selected.id, form);
-        setTemplates((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+      if (editTarget) {
+        const updated = await updateTemplate(editTarget.id, form);
+        setTemplates(prev => prev.map(t => t.id === updated.id ? updated : t));
         setSelected(updated);
         toast.success("Template updated");
       } else {
         const created = await createTemplate(form);
-        setTemplates((prev) => [...prev, created]);
+        setTemplates(prev => [...prev, created]);
         setSelected(created);
         toast.success("Template created");
       }
-      setEditing(false);
-    } catch {
-      toast.error("Failed to save template");
-    } finally {
-      setSaving(false);
-    }
+      setShowNew(false);
+    } catch { toast.error("Failed to save"); }
+    finally { setSaving(false); }
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm("Delete this template?")) return;
     await deleteTemplate(id);
-    setTemplates((prev) => prev.filter((t) => t.id !== id));
-    if (selected?.id === id) setSelected(templates.find((t) => t.id !== id) || null);
+    setTemplates(prev => prev.filter(t => t.id !== id));
+    if (selected?.id === id) setSelected(templates.find(t => t.id !== id) || null);
     toast.success("Deleted");
   };
 
+  const typeIcon = (type: string) => type === "followup"
+    ? <Mail className="h-3 w-3 text-blue-400" />
+    : <Globe className="h-3 w-3 text-emerald-400" />;
+
   return (
     <div className="flex h-full">
-      {/* Sidebar list */}
-      <div className="w-64 border-r border-zinc-800 flex flex-col">
-        <div className="p-3 border-b border-zinc-800">
-          <Button size="sm" className="w-full" onClick={openNew}>
-            <Plus className="h-3.5 w-3.5 mr-1.5" />
-            New Template
+      {/* Sidebar */}
+      <div className="w-72 shrink-0 border-r border-zinc-800/80 flex flex-col bg-zinc-950">
+        <div className="p-3 border-b border-zinc-800/80">
+          <Button size="sm" onClick={openNew} className="w-full bg-white text-zinc-900 hover:bg-zinc-100 font-medium">
+            <Plus className="h-3.5 w-3.5 mr-1.5" /> New Template
           </Button>
         </div>
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto py-1">
           {templates.length === 0 && (
-            <p className="text-center text-xs text-zinc-600 py-8">No templates yet</p>
+            <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
+              <FileText className="h-8 w-8 text-zinc-800 mb-2" />
+              <p className="text-xs text-zinc-600">No templates yet</p>
+            </div>
           )}
-          {templates.map((t) => (
-            <button
+          {templates.map(t => (
+            <div
               key={t.id}
+              role="button"
+              tabIndex={0}
               onClick={() => setSelected(t)}
+              onKeyDown={e => e.key === "Enter" && setSelected(t)}
               className={cn(
-                "w-full text-left px-3 py-2.5 border-b border-zinc-800/50 transition-colors group",
-                selected?.id === t.id ? "bg-zinc-800" : "hover:bg-zinc-900/60"
+                "group relative mx-2 mb-0.5 rounded-lg px-3 py-2.5 cursor-pointer transition-colors",
+                selected?.id === t.id ? "bg-zinc-800" : "hover:bg-zinc-900"
               )}
             >
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-zinc-200 truncate">{t.name}</span>
-                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100">
-                  <button
-                    onClick={(e) => { e.stopPropagation(); openEdit(t); }}
-                    className="p-0.5 text-zinc-500 hover:text-zinc-300"
+                <div className="flex items-center gap-2 min-w-0">
+                  {typeIcon(t.type)}
+                  <span className="text-sm font-medium text-zinc-200 truncate">{t.name}</span>
+                </div>
+                <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 ml-2">
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    onClick={e => { e.stopPropagation(); openEdit(t); }}
+                    onKeyDown={e => e.key === "Enter" && (e.stopPropagation(), openEdit(t))}
+                    className="p-1 rounded text-zinc-500 hover:text-zinc-300 hover:bg-zinc-700 transition-colors cursor-pointer"
                   >
                     <Edit2 className="h-3 w-3" />
-                  </button>
-                  <button
-                    onClick={(e) => { e.stopPropagation(); handleDelete(t.id); }}
-                    className="p-0.5 text-zinc-500 hover:text-red-400"
+                  </span>
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    onClick={e => { e.stopPropagation(); handleDelete(t.id); }}
+                    onKeyDown={e => e.key === "Enter" && (e.stopPropagation(), handleDelete(t.id))}
+                    className="p-1 rounded text-zinc-500 hover:text-red-400 hover:bg-red-950/40 transition-colors cursor-pointer"
                   >
                     <Trash2 className="h-3 w-3" />
-                  </button>
+                  </span>
                 </div>
               </div>
-              <div className="flex items-center gap-2 mt-0.5">
-                <span className="text-[10px] text-zinc-600 uppercase">{t.language}</span>
-                <span className="text-[10px] text-zinc-700">·</span>
+              <div className="flex items-center gap-1.5 mt-1">
+                <span className={cn("text-[10px] font-medium uppercase tracking-wide", t.language === "pl" ? "text-amber-500/70" : "text-sky-500/70")}>
+                  {t.language}
+                </span>
+                <span className="text-zinc-700">·</span>
                 <span className="text-[10px] text-zinc-600 capitalize">{t.type}</span>
               </div>
-            </button>
+            </div>
           ))}
         </div>
       </div>
 
       {/* Preview */}
-      <div className="flex-1 overflow-y-auto p-6">
+      <div className="flex-1 overflow-y-auto bg-zinc-950">
         {selected ? (
-          <div className="max-w-2xl space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-white">{selected.name}</h2>
+          <div className="max-w-2xl mx-auto p-8">
+            <div className="flex items-start justify-between mb-6">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  {typeIcon(selected.type)}
+                  <h2 className="text-lg font-semibold text-white">{selected.name}</h2>
+                </div>
+                <div className="flex items-center gap-2 text-xs text-zinc-500">
+                  <span className="uppercase tracking-wide">{selected.language === "pl" ? "🇵🇱 Polish" : "🇬🇧 English"}</span>
+                  <span>·</span>
+                  <span className="capitalize">{selected.type}</span>
+                </div>
+              </div>
               <Button size="sm" variant="outline" onClick={() => openEdit(selected)}>
-                <Edit2 className="h-3.5 w-3.5 mr-1.5" />
-                Edit
+                <Edit2 className="h-3.5 w-3.5 mr-1.5" /> Edit
               </Button>
             </div>
-            <div className="space-y-3">
-              <div>
-                <p className="text-xs text-zinc-500 mb-1">Subject</p>
-                <p className="text-sm text-zinc-200 rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2">
-                  {selected.subject}
-                </p>
+
+            <div className="space-y-4">
+              <div className="rounded-xl border border-zinc-800 overflow-hidden">
+                <div className="px-4 py-2.5 border-b border-zinc-800 bg-zinc-900/60">
+                  <p className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">Subject</p>
+                </div>
+                <div className="px-4 py-3">
+                  <p className="text-sm text-zinc-200">{selected.subject}</p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs text-zinc-500 mb-1">Body</p>
-                <pre className="text-sm text-zinc-200 rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 whitespace-pre-wrap font-sans leading-relaxed">
-                  {selected.body}
-                </pre>
+              <div className="rounded-xl border border-zinc-800 overflow-hidden">
+                <div className="px-4 py-2.5 border-b border-zinc-800 bg-zinc-900/60">
+                  <p className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">Body</p>
+                </div>
+                <div className="px-4 py-4">
+                  <pre className="text-sm text-zinc-300 whitespace-pre-wrap font-sans leading-relaxed">{selected.body}</pre>
+                </div>
               </div>
             </div>
+
+            <p className="mt-4 text-xs text-zinc-700">
+              Use <code className="text-zinc-500">[Nazwa firmy]</code> or <code className="text-zinc-500">[Company Name]</code> as placeholders — auto-replaced when sending.
+            </p>
           </div>
         ) : (
           <div className="flex h-full items-center justify-center">
             <div className="text-center">
-              <FileText className="h-10 w-10 text-zinc-800 mx-auto mb-3" />
+              <FileText className="h-12 w-12 text-zinc-800 mx-auto mb-3" />
               <p className="text-sm text-zinc-600">Select a template to preview</p>
             </div>
           </div>
         )}
       </div>
 
-      {/* Edit dialog */}
-      <Dialog open={editing} onClose={() => setEditing(false)} className="max-w-2xl">
-        <DialogTitle>{selected && templates.find((t) => t.id === selected.id) ? "Edit Template" : "New Template"}</DialogTitle>
-        <div className="space-y-3">
+      {/* Edit/New Dialog */}
+      <Dialog open={showNew} onClose={() => setShowNew(false)} className="max-w-2xl">
+        <DialogTitle>{editTarget ? "Edit Template" : "New Template"}</DialogTitle>
+        <div className="space-y-4">
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-1">
-              <label className="text-xs text-zinc-400 mb-1 block">Name</label>
-              <Input
-                autoFocus
-                value={form.name}
-                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                placeholder="Template name"
-              />
+              <label className="text-xs text-zinc-400 mb-1.5 block font-medium">Name</label>
+              <Input autoFocus value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Template name" />
             </div>
             <div>
-              <label className="text-xs text-zinc-400 mb-1 block">Language</label>
-              <Select
-                options={LANG_OPTIONS}
-                value={form.language}
-                onChange={(e) => setForm((f) => ({ ...f, language: e.target.value }))}
-              />
+              <label className="text-xs text-zinc-400 mb-1.5 block font-medium">Language</label>
+              <Select options={LANG_OPTIONS} value={form.language} onChange={e => setForm(f => ({ ...f, language: e.target.value }))} />
             </div>
             <div>
-              <label className="text-xs text-zinc-400 mb-1 block">Type</label>
-              <Select
-                options={TYPE_OPTIONS}
-                value={form.type}
-                onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}
-              />
+              <label className="text-xs text-zinc-400 mb-1.5 block font-medium">Type</label>
+              <Select options={TYPE_OPTIONS} value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))} />
             </div>
           </div>
           <div>
-            <label className="text-xs text-zinc-400 mb-1 block">Subject</label>
-            <Input
-              value={form.subject}
-              onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}
-              placeholder="Email subject"
-            />
+            <label className="text-xs text-zinc-400 mb-1.5 block font-medium">Subject</label>
+            <Input value={form.subject} onChange={e => setForm(f => ({ ...f, subject: e.target.value }))} placeholder="Email subject" />
           </div>
           <div>
-            <label className="text-xs text-zinc-400 mb-1 block">
-              Body{" "}
-              <span className="text-zinc-600">
-                (use [Nazwa firmy] or [Company Name] as placeholder)
-              </span>
-            </label>
-            <Textarea
-              value={form.body}
-              onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
-              placeholder="Email body..."
-              className="min-h-[240px]"
-            />
+            <label className="text-xs text-zinc-400 mb-1.5 block font-medium">Body</label>
+            <Textarea value={form.body} onChange={e => setForm(f => ({ ...f, body: e.target.value }))} placeholder="Email body..." className="min-h-[220px]" />
           </div>
           <div className="flex justify-end gap-2 pt-1">
-            <Button variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving}>
-              {saving ? "Saving..." : "Save Template"}
-            </Button>
+            <Button variant="ghost" onClick={() => setShowNew(false)}>Cancel</Button>
+            <Button onClick={handleSave} disabled={saving}>{saving ? "Saving..." : "Save Template"}</Button>
           </div>
         </div>
       </Dialog>
