@@ -2,11 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { generateEmail, sendLeadEmail } from "@/app/actions/email";
 import { getTemplates } from "@/app/actions/templates";
-import { Zap, Send, ChevronDown, Loader2, AlertCircle } from "lucide-react";
+import { Send, Loader2, Check, Copy, Zap, Mail, X } from "lucide-react";
 import { toast } from "sonner";
 
 type Lead = {
@@ -29,7 +28,8 @@ export function EmailComposer({ lead, onSent }: {
   const [generating, setGenerating] = useState(false);
   const [sending, setSending] = useState(false);
   const [templates, setTemplates] = useState<Template[]>([]);
-  const [showTemplates, setShowTemplates] = useState(false);
+  const [showTemplates, setShowTemplates] = useState(true);
+  const [sent, setSent] = useState(false);
 
   useEffect(() => {
     getTemplates().then(setTemplates);
@@ -44,7 +44,6 @@ export function EmailComposer({ lead, onSent }: {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subject, body]);
 
   const handleGenerate = async () => {
@@ -66,7 +65,9 @@ export function EmailComposer({ lead, onSent }: {
     setSending(true);
     try {
       await sendLeadEmail(lead.id, subject, body);
+      setSent(true);
       onSent({ subject, body });
+      toast.success("Email sent successfully!");
     } catch {
       toast.error("Failed to send. Check Resend API key.");
     } finally {
@@ -75,84 +76,114 @@ export function EmailComposer({ lead, onSent }: {
   };
 
   const applyTemplate = (t: Template) => {
-    setSubject(t.subject.replace(/\[Nazwa firmy\]/g, lead.companyName).replace(/\[Company Name\]/g, lead.companyName));
-    setBody(t.body.replace(/\[Nazwa firmy\]/g, lead.companyName).replace(/\[Company Name\]/g, lead.companyName));
-    setShowTemplates(false);
+    const companyName = lead.companyName;
+    setSubject(t.subject.replace(/\[Nazwa firmy\]/g, companyName).replace(/\[Company Name\]/g, companyName));
+    setBody(t.body.replace(/\[Nazwa firmy\]/g, companyName).replace(/\[Company Name\]/g, companyName));
   };
 
   const canSend = !!subject && !!body && !!lead.email;
 
-  return (
-    <div className="flex flex-col h-full p-5 gap-4">
-      {/* Actions */}
-      <div className="flex items-center gap-2">
-        <Button onClick={handleGenerate} disabled={generating}
-          className="bg-violet-600 hover:bg-violet-700 text-white h-8 text-xs font-semibold">
-          {generating
-            ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
-            : <Zap className="h-3.5 w-3.5 mr-1.5" />}
-          {generating ? "Generating…" : "AI Generate"}
-          {!generating && <kbd className="ml-2 text-[9px] opacity-50">E</kbd>}
+  if (sent) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full gap-4 p-8">
+        <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center">
+          <Check className="h-8 w-8 text-green-500" />
+        </div>
+        <div className="text-center">
+          <h3 className="text-lg font-semibold text-white">Email Sent!</h3>
+          <p className="text-sm text-zinc-500 mt-1">Your email has been delivered to {lead.email}</p>
+        </div>
+        <Button onClick={() => setSent(false)} variant="outline" className="mt-4">
+          Send Another Email
         </Button>
+      </div>
+    );
+  }
 
-        {templates.length > 0 && (
-          <div className="relative">
-            <button onClick={() => setShowTemplates(v => !v)}
-              className="flex items-center gap-1.5 h-8 px-3 rounded-md border border-zinc-700 text-xs text-zinc-400 hover:text-zinc-200 hover:border-zinc-600 transition-colors">
-              Templates <ChevronDown className="h-3 w-3" />
-            </button>
-            {showTemplates && (
-              <div className="absolute top-full left-0 mt-1 w-60 rounded-xl border border-zinc-700/80 bg-zinc-900 shadow-2xl z-20 overflow-hidden">
-                {templates.map(t => (
-                  <button key={t.id} onClick={() => applyTemplate(t)}
-                    className="w-full px-3 py-2.5 text-left hover:bg-zinc-800 transition-colors border-b border-zinc-800/60 last:border-0">
-                    <span className="block text-xs font-medium text-zinc-200">{t.name}</span>
-                    <span className="block text-[11px] text-zinc-600 truncate mt-0.5">{t.subject}</span>
-                  </button>
-                ))}
-              </div>
-            )}
+  return (
+    <div className="flex flex-col h-full">
+      {/* Header */}
+      <div className="px-4 py-3 border-b border-zinc-800 bg-zinc-900/50">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Mail className="h-4 w-4 text-blue-400" />
+            <span className="text-sm font-medium text-white">Send Email</span>
           </div>
-        )}
-      </div>
-
-      {/* To field */}
-      <div className="rounded-xl border border-zinc-800/80 overflow-hidden">
-        <div className="flex items-center gap-3 px-4 py-2.5 border-b border-zinc-800/60 bg-zinc-900/40">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-600 w-12">To</span>
-          {lead.email
-            ? <span className="text-sm text-zinc-300 font-mono">{lead.email}</span>
-            : <span className="flex items-center gap-1.5 text-xs text-red-400"><AlertCircle className="h-3.5 w-3.5" /> No email address for this lead</span>
-          }
-        </div>
-        <div className="flex items-center gap-3 px-4 py-1">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-600 w-12">Subject</span>
-          <input
-            value={subject}
-            onChange={e => setSubject(e.target.value)}
-            placeholder="Email subject…"
-            className="flex-1 bg-transparent py-2.5 text-sm text-zinc-200 placeholder:text-zinc-700 focus:outline-none"
-          />
+          {lead.email ? (
+            <span className="text-xs text-zinc-500 bg-zinc-800 px-2 py-1 rounded">{lead.email}</span>
+          ) : (
+            <span className="text-xs text-red-400">No email</span>
+          )}
         </div>
       </div>
 
-      {/* Body */}
-      <div className="flex-1 rounded-xl border border-zinc-800/80 overflow-hidden flex flex-col">
-        <Textarea
-          value={body}
-          onChange={e => setBody(e.target.value)}
-          placeholder="Write or generate email body…"
-          className="flex-1 border-0 rounded-none bg-zinc-900/20 text-sm resize-none p-4 min-h-[180px] focus-visible:ring-0"
+      {/* Quick Templates */}
+      <div className="px-4 py-3 border-b border-zinc-800">
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-600 mb-2">Quick Templates</p>
+        <div className="flex flex-wrap gap-2">
+          {templates.slice(0, 4).map((t) => (
+            <button
+              key={t.id}
+              onClick={() => applyTemplate(t)}
+              className="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-700 bg-zinc-800/50 text-zinc-300 hover:bg-zinc-700 hover:border-zinc-600 transition-colors"
+            >
+              {t.name}
+            </button>
+          ))}
+          <button
+            onClick={handleGenerate}
+            disabled={generating}
+            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-violet-600/20 border border-violet-500/30 text-violet-400 hover:bg-violet-600/30 transition-colors flex items-center gap-1.5"
+          >
+            {generating ? <Loader2 className="h-3 w-3 animate-spin" /> : <Zap className="h-3 w-3" />}
+            AI Generate
+          </button>
+        </div>
+      </div>
+
+      {/* Subject */}
+      <div className="px-4 py-3 border-b border-zinc-800">
+        <input
+          value={subject}
+          onChange={(e) => setSubject(e.target.value)}
+          placeholder="Email subject..."
+          className="w-full bg-transparent text-sm text-white placeholder:text-zinc-600 focus:outline-none"
         />
       </div>
 
-      {/* Send */}
-      <Button onClick={handleSend} disabled={sending || !canSend}
-        className={`w-full h-10 text-sm font-semibold transition-colors ${canSend ? "bg-blue-600 hover:bg-blue-700 text-white" : "bg-zinc-800 text-zinc-600"}`}>
-        {sending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Send className="h-4 w-4 mr-2" />}
-        {sending ? "Sending…" : "Send Email"}
-        {canSend && <kbd className="ml-2 text-[10px] opacity-50">⌘↵</kbd>}
-      </Button>
+      {/* Body */}
+      <div className="flex-1 p-4">
+        <Textarea
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          placeholder="Write your email body..."
+          className="h-full min-h-[200px] bg-zinc-900/50 border-zinc-800 text-sm resize-none focus:ring-0 focus:border-zinc-700"
+        />
+      </div>
+
+      {/* Send Button */}
+      <div className="px-4 py-3 border-t border-zinc-800 bg-zinc-900/50">
+        <Button
+          onClick={handleSend}
+          disabled={sending || !canSend}
+          className="w-full h-11 text-sm font-semibold bg-blue-600 hover:bg-blue-700 disabled:bg-zinc-800 disabled:text-zinc-600"
+        >
+          {sending ? (
+            <>
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              Sending...
+            </>
+          ) : (
+            <>
+              <Send className="h-4 w-4 mr-2" />
+              Send Email to {lead.email || "Unknown"}
+            </>
+          )}
+        </Button>
+        {!lead.email && (
+          <p className="text-xs text-red-400 text-center mt-2">Add an email address to send</p>
+        )}
+      </div>
     </div>
   );
 }

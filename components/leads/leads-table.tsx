@@ -175,6 +175,27 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
       header: ({ column }) => <SortableHeader column={column} label="Last Contact" />,
       cell: ({ row }) => <span className="text-xs text-zinc-600">{formatDate(row.original.lastContacted)}</span>,
     },
+    {
+      id: "actions",
+      header: "",
+      cell: ({ row }) => (
+        <div className="flex items-center gap-1">
+          {row.original.email && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedLead(row.original);
+              }}
+              className="p-1.5 rounded-lg bg-blue-600/20 text-blue-400 hover:bg-blue-600/30 transition-colors"
+              title="Send Email"
+            >
+              <Send className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      ),
+      size: 50,
+    },
   ];
 
   const table = useReactTable({
