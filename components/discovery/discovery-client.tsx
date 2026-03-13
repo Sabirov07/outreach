@@ -117,7 +117,8 @@ export function DiscoveryClient() {
       case "old_bad":
         return results.filter(r => r.websiteQuality === "OLD" || r.websiteQuality === "BAD");
       case "new_business":
-        return results.filter(r => (r.reviewCount ?? 999) < 20);
+        // Show businesses with <20 reviews OR no review count (likely new)
+        return results.filter(r => !r.reviewCount || r.reviewCount < 20);
       default:
         return results;
     }
@@ -150,7 +151,7 @@ export function DiscoveryClient() {
     all: results.length,
     no_website: results.filter(r => r.websiteQuality === "NO_WEBSITE").length,
     old_bad: results.filter(r => r.websiteQuality === "OLD" || r.websiteQuality === "BAD").length,
-    new_business: results.filter(r => (r.reviewCount ?? 999) < 20).length,
+    new_business: results.filter(r => !r.reviewCount || r.reviewCount < 20).length,
   };
 
   return (
