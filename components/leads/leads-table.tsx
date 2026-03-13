@@ -78,21 +78,20 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
   const [showBulkEmail, setShowBulkEmail] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
 
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (e.key === "n" || e.key === "N") setShowNewLead(true);
-      if (e.key === "Escape") setSelectedLead(null);
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, []);
+  // Memoize filtered leads
+  const filteredLeads = React.useMemo(() => {
+    return leads.filter(l => {
+      if (statusFilter !== "ALL" && l.status !== statusFilter) return false;
+      if (qualityFilter !== "ALL" && l.websiteQuality !== qualityFilter) return false;
+      return true;
+    });
+  }, [leads, statusFilter, qualityFilter]);
 
-  const filteredLeads = leads.filter(l => {
-    if (statusFilter !== "ALL" && l.status !== statusFilter) return false;
-    if (qualityFilter !== "ALL" && l.websiteQuality !== qualityFilter) return false;
-    return true;
-  });
+  // Memoize selected IDs
+  const selectedIds = React.useMemo(() => 
+    Object.keys(rowSelection).filter(id => rowSelection[id]),
+    [rowSelection]
+  );
 
   const columns: ColumnDef<Lead>[] = [
     {
