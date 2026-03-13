@@ -57,7 +57,7 @@ export function CompanyPanel({ lead, onClose, onUpdate }: {
   onClose: () => void;
   onUpdate: (lead: Lead) => void;
 }) {
-  const [activeTab, setActiveTab] = useState<Tab>("info");
+  const [activeTab, setActiveTab] = useState<Tab>(lead.email ? "email" : "info");
   const [notes, setNotes] = useState(lead.notes || "");
   const [savingNotes, setSavingNotes] = useState(false);
   const [sendingFollowUp, setSendingFollowUp] = useState(false);
