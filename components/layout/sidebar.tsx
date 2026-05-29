@@ -44,12 +44,13 @@ export function Sidebar() {
       <Link
         href={href}
         className={cn(
-          "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+          "relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
           active
-            ? "bg-white/10 text-white"
-            : "text-zinc-400 hover:bg-white/5 hover:text-zinc-200"
+            ? "bg-white/[0.08] text-white"
+            : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
         )}
       >
+        {active && <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-emerald-400" />}
         <Icon className={cn("h-[18px] w-[18px]", active ? "text-emerald-400" : "")} />
         {label}
       </Link>
@@ -57,7 +58,7 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="flex h-screen w-60 shrink-0 flex-col bg-[#13151d] border-r border-white/5">
+    <aside className="flex h-screen w-60 shrink-0 flex-col bg-[#1b1f31] border-r border-white/5">
       {/* Logo */}
       <div className="flex h-16 items-center gap-3 px-5">
         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg shadow-emerald-500/20">
