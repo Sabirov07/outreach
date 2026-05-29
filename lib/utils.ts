@@ -127,14 +127,38 @@ const AVATAR_PALETTE = [
   "bg-orange-100 text-orange-700",
 ];
 
-/** Deterministic avatar color from a string so each company keeps its color. */
-export function avatarColorFromString(str: string): string {
+const AVATAR_SOLID = [
+  "bg-blue-500",
+  "bg-emerald-500",
+  "bg-violet-500",
+  "bg-amber-500",
+  "bg-rose-500",
+  "bg-cyan-600",
+  "bg-indigo-500",
+  "bg-orange-500",
+  "bg-teal-500",
+  "bg-slate-800",
+  "bg-fuchsia-500",
+  "bg-lime-600",
+];
+
+function hashString(str: string): number {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
     hash = (hash << 5) - hash + str.charCodeAt(i);
     hash |= 0;
   }
-  return AVATAR_PALETTE[Math.abs(hash) % AVATAR_PALETTE.length];
+  return Math.abs(hash);
+}
+
+/** Deterministic pastel avatar color (light bg + dark text). */
+export function avatarColorFromString(str: string): string {
+  return AVATAR_PALETTE[hashString(str) % AVATAR_PALETTE.length];
+}
+
+/** Deterministic solid avatar color (saturated bg, white glyph) — square logos. */
+export function avatarSolidFromString(str: string): string {
+  return AVATAR_SOLID[hashString(str) % AVATAR_SOLID.length];
 }
 
 /** "about 2 hours ago" / "2 days ago" / "1 month ago" style relative time. */
@@ -156,35 +180,36 @@ export function formatRelative(date: Date | string | null): string {
   return `${years} year${years === 1 ? "" : "s"} ago`;
 }
 
-/** Soft pill style + dot color for the light list view. */
-export function getStatusPillLight(status: string): { pill: string; dot: string } {
+/** Soft filled status pill for the light list view (Nexus-style). */
+export function getStatusPillLight(status: string): string {
   switch (status) {
     case "NEW":
-      return { pill: "bg-zinc-100 text-zinc-600", dot: "bg-zinc-400" };
+      return "bg-slate-100 text-slate-600";
     case "READY":
-      return { pill: "bg-blue-50 text-blue-700", dot: "bg-blue-500" };
+      return "bg-blue-100 text-blue-700";
     case "CONTACTED":
-      return { pill: "bg-amber-50 text-amber-700", dot: "bg-amber-500" };
+      return "bg-amber-100 text-amber-700";
     case "REPLIED":
-      return { pill: "bg-emerald-50 text-emerald-700", dot: "bg-emerald-500" };
+      return "bg-green-100 text-green-700";
     case "CLIENT":
-      return { pill: "bg-violet-50 text-violet-700", dot: "bg-violet-500" };
+      return "bg-violet-100 text-violet-700";
     default:
-      return { pill: "bg-zinc-100 text-zinc-600", dot: "bg-zinc-400" };
+      return "bg-slate-100 text-slate-600";
   }
 }
 
+/** Neutral "range"-style pill (employee range column equivalent). */
 export function getQualityPillLight(quality: string): string {
   switch (quality) {
     case "NO_WEBSITE":
-      return "bg-rose-50 text-rose-700 ring-rose-100";
+      return "bg-rose-50 text-rose-600";
     case "OLD":
-      return "bg-orange-50 text-orange-700 ring-orange-100";
+      return "bg-orange-50 text-orange-600";
     case "BAD":
-      return "bg-amber-50 text-amber-700 ring-amber-100";
+      return "bg-amber-50 text-amber-600";
     case "GOOD":
-      return "bg-emerald-50 text-emerald-700 ring-emerald-100";
+      return "bg-emerald-50 text-emerald-600";
     default:
-      return "bg-zinc-100 text-zinc-500 ring-zinc-200";
+      return "bg-slate-100 text-slate-500";
   }
 }
