@@ -103,3 +103,88 @@ export function needsFollowUp(lead: {
 export function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
+
+/* ------------------------------------------------------------------ *
+ * Light-theme helpers (Nexus-style list view)
+ * ------------------------------------------------------------------ */
+
+/** Initials from a company / person name, e.g. "Code Sphere" -> "CS". */
+export function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+const AVATAR_PALETTE = [
+  "bg-blue-100 text-blue-700",
+  "bg-emerald-100 text-emerald-700",
+  "bg-violet-100 text-violet-700",
+  "bg-amber-100 text-amber-700",
+  "bg-rose-100 text-rose-700",
+  "bg-cyan-100 text-cyan-700",
+  "bg-indigo-100 text-indigo-700",
+  "bg-orange-100 text-orange-700",
+];
+
+/** Deterministic avatar color from a string so each company keeps its color. */
+export function avatarColorFromString(str: string): string {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash << 5) - hash + str.charCodeAt(i);
+    hash |= 0;
+  }
+  return AVATAR_PALETTE[Math.abs(hash) % AVATAR_PALETTE.length];
+}
+
+/** "about 2 hours ago" / "2 days ago" / "1 month ago" style relative time. */
+export function formatRelative(date: Date | string | null): string {
+  if (!date) return "—";
+  const then = new Date(date).getTime();
+  const diff = Date.now() - then;
+  const mins = Math.round(diff / 60000);
+  const hours = Math.round(diff / 3600000);
+  const days = Math.round(diff / 86400000);
+
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} min${mins === 1 ? "" : "s"} ago`;
+  if (hours < 24) return `about ${hours} hour${hours === 1 ? "" : "s"} ago`;
+  if (days < 30) return `${days} day${days === 1 ? "" : "s"} ago`;
+  const months = Math.round(days / 30);
+  if (months < 12) return `${months} month${months === 1 ? "" : "s"} ago`;
+  const years = Math.round(days / 365);
+  return `${years} year${years === 1 ? "" : "s"} ago`;
+}
+
+/** Soft pill style + dot color for the light list view. */
+export function getStatusPillLight(status: string): { pill: string; dot: string } {
+  switch (status) {
+    case "NEW":
+      return { pill: "bg-zinc-100 text-zinc-600", dot: "bg-zinc-400" };
+    case "READY":
+      return { pill: "bg-blue-50 text-blue-700", dot: "bg-blue-500" };
+    case "CONTACTED":
+      return { pill: "bg-amber-50 text-amber-700", dot: "bg-amber-500" };
+    case "REPLIED":
+      return { pill: "bg-emerald-50 text-emerald-700", dot: "bg-emerald-500" };
+    case "CLIENT":
+      return { pill: "bg-violet-50 text-violet-700", dot: "bg-violet-500" };
+    default:
+      return { pill: "bg-zinc-100 text-zinc-600", dot: "bg-zinc-400" };
+  }
+}
+
+export function getQualityPillLight(quality: string): string {
+  switch (quality) {
+    case "NO_WEBSITE":
+      return "bg-rose-50 text-rose-700 ring-rose-100";
+    case "OLD":
+      return "bg-orange-50 text-orange-700 ring-orange-100";
+    case "BAD":
+      return "bg-amber-50 text-amber-700 ring-amber-100";
+    case "GOOD":
+      return "bg-emerald-50 text-emerald-700 ring-emerald-100";
+    default:
+      return "bg-zinc-100 text-zinc-500 ring-zinc-200";
+  }
+}

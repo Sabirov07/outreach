@@ -2,86 +2,103 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { 
-  LayoutDashboard, 
-  Kanban, 
-  Search, 
-  FileText, 
-  Settings, 
-  Zap
+import {
+  LayoutDashboard,
+  Kanban,
+  Search,
+  FileText,
+  Settings,
+  HelpCircle,
+  Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const nav = [
-  { href: "/dashboard", label: "Leads", icon: LayoutDashboard },
-  { href: "/pipeline", label: "Pipeline", icon: Kanban },
-  { href: "/discovery", label: "Discovery", icon: Search },
-  { href: "/templates", label: "Templates", icon: FileText },
+const sections = [
+  {
+    label: "Workspace",
+    items: [
+      { href: "/dashboard", label: "Leads", icon: LayoutDashboard },
+      { href: "/pipeline", label: "Pipeline", icon: Kanban },
+    ],
+  },
+  {
+    label: "Tools",
+    items: [
+      { href: "/discovery", label: "Discovery", icon: Search },
+      { href: "/templates", label: "Templates", icon: FileText },
+    ],
+  },
 ];
 
 const bottomNav = [
   { href: "/settings", label: "Settings", icon: Settings },
+  { href: "/settings", label: "Help & Support", icon: HelpCircle },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
 
+  const NavLink = ({ href, label, icon: Icon }: { href: string; label: string; icon: typeof Zap }) => {
+    const active = pathname === href || pathname.startsWith(href + "/");
+    return (
+      <Link
+        href={href}
+        className={cn(
+          "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+          active
+            ? "bg-white/10 text-white"
+            : "text-zinc-400 hover:bg-white/5 hover:text-zinc-200"
+        )}
+      >
+        <Icon className={cn("h-[18px] w-[18px]", active ? "text-emerald-400" : "")} />
+        {label}
+      </Link>
+    );
+  };
+
   return (
-    <aside className="flex h-screen w-56 flex-col bg-gradient-to-b from-zinc-900 to-zinc-950 border-r border-zinc-800/50">
+    <aside className="flex h-screen w-60 flex-col bg-[#13151d] border-r border-white/5">
       {/* Logo */}
-      <div className="flex h-14 items-center gap-3 px-4 border-b border-zinc-800/50">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 shadow-lg shadow-blue-500/20">
+      <div className="flex h-16 items-center gap-3 px-5">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg shadow-emerald-500/20">
           <Zap className="h-5 w-5 text-white" />
         </div>
         <div>
-          <h1 className="text-sm font-bold text-white">Outreach</h1>
+          <h1 className="text-sm font-bold text-white leading-tight">Outreach</h1>
           <p className="text-[10px] text-zinc-500">Sales Platform</p>
         </div>
       </div>
 
-      {/* Main Nav */}
-      <nav className="flex-1 flex flex-col gap-1 p-3">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-600 px-3 mb-1">Menu</p>
-        {nav.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href || pathname.startsWith(href + "/");
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 text-sm font-medium",
-                active
-                  ? "bg-blue-600 text-white shadow-lg shadow-blue-600/25"
-                  : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200"
-              )}
-            >
-              <Icon className="h-5 w-5" />
-              {label}
-            </Link>
-          );
-        })}
+      {/* Sections */}
+      <nav className="flex-1 flex flex-col gap-5 px-3 py-2 overflow-y-auto no-scrollbar">
+        {sections.map((section) => (
+          <div key={section.label} className="flex flex-col gap-1">
+            <p className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-600">
+              {section.label}
+            </p>
+            {section.items.map((item) => (
+              <NavLink key={item.label} {...item} />
+            ))}
+          </div>
+        ))}
       </nav>
 
-      {/* Bottom */}
-      <div className="p-3 border-t border-zinc-800/50">
-        {bottomNav.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href;
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 text-sm font-medium",
-                active
-                  ? "bg-zinc-800 text-white"
-                  : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200"
-              )}
-            >
-              <Icon className="h-5 w-5" />
-              {label}
-            </Link>
-          );
-        })}
+      {/* Bottom nav */}
+      <div className="flex flex-col gap-1 px-3 py-2 border-t border-white/5">
+        {bottomNav.map((item) => (
+          <NavLink key={item.label} {...item} />
+        ))}
+      </div>
+
+      {/* User profile */}
+      <div className="flex items-center gap-3 border-t border-white/5 px-4 py-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-sm font-semibold text-white">
+          A
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-zinc-200">Aziz</p>
+          <p className="truncate text-[11px] text-zinc-500">azizkieogo@gmail.com</p>
+        </div>
       </div>
     </aside>
   );
