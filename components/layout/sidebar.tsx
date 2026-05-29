@@ -29,7 +29,7 @@ export function Sidebar() {
   return (
     <aside className="flex h-screen w-56 flex-col bg-gradient-to-b from-zinc-900 to-zinc-950 border-r border-zinc-800/50">
       {/* Logo */}
-      <div className="flex h-16 items-center gap-3 px-4 border-b border-zinc-800/50">
+      <div className="flex h-14 items-center gap-3 px-4 border-b border-zinc-800/50">
         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 shadow-lg shadow-blue-500/20">
           <Zap className="h-5 w-5 text-white" />
         </div>
