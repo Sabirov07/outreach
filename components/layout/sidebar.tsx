@@ -32,14 +32,14 @@ const sections = [
 
 const bottomNav = [
   { href: "/settings", label: "Settings", icon: Settings },
-  { href: "/settings", label: "Help & Support", icon: HelpCircle },
+  { href: "/settings", label: "Help & Support", icon: HelpCircle, noActive: true },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
 
-  const NavLink = ({ href, label, icon: Icon }: { href: string; label: string; icon: typeof Zap }) => {
-    const active = pathname === href || pathname.startsWith(href + "/");
+  const NavLink = ({ href, label, icon: Icon, noActive }: { href: string; label: string; icon: typeof Zap; noActive?: boolean }) => {
+    const active = !noActive && (pathname === href || pathname.startsWith(href + "/"));
     return (
       <Link
         href={href}

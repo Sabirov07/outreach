@@ -3,7 +3,6 @@
 import { searchPlaces, detectWebsiteQuality } from "@/lib/places";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
-import { WebsiteQuality } from "@prisma/client";
 
 export async function discoverLeads(query: string) {
   const places = await searchPlaces(query);
@@ -44,7 +43,7 @@ export async function saveDiscoveredLeads(
       data: {
         companyName: lead.name,
         website: lead.website || null,
-        websiteQuality: lead.websiteQuality as WebsiteQuality,
+        websiteQuality: lead.websiteQuality,
         phone: lead.phone || null,
         country: lead.country || "Poland",
         googlePlaceId: lead.placeId,

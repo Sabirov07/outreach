@@ -2,13 +2,13 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
-import { LeadStatus, Priority, WebsiteQuality } from "@prisma/client";
 
 // Cache leads for 30 seconds to reduce DB load
 const LeadsCache = {
   data: null as any[] | null,
   timestamp: 0,
   timeout: 30000, // 30 seconds
+  cacheKey: "",
 };
 
 export async function getLeads(filters?: {
@@ -39,15 +39,15 @@ export async function getLeads(filters?: {
   }
 
   if (filters?.status && filters.status !== "ALL") {
-    where.status = filters.status as LeadStatus;
+    where.status = filters.status;
   }
 
   if (filters?.quality && filters.quality !== "ALL") {
-    where.websiteQuality = filters.quality as WebsiteQuality;
+    where.websiteQuality = filters.quality;
   }
 
   if (filters?.priority && filters.priority !== "ALL") {
-    where.priority = filters.priority as Priority;
+    where.priority = filters.priority;
   }
 
   const leads = await prisma.lead.findMany({
