@@ -1,5 +1,6 @@
 import { getLeads } from "@/app/actions/leads";
 import { LeadsTable } from "@/components/leads/leads-table";
+import { DebugMeasure } from "@/components/_debug-measure";
 import { Bell, HelpCircle, Search } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +10,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex h-full flex-col bg-[#f6f7f9]">
+      <DebugMeasure />
       {/* Top bar */}
       <header className="flex h-16 shrink-0 items-center justify-between gap-4 px-6">
         <h1 className="text-xl font-bold text-slate-900">Leads</h1>

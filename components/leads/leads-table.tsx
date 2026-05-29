@@ -324,7 +324,7 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
             <Upload className="h-3.5 w-3.5" /> Import
           </button>
 
-          <button onClick={() => setShowNewLead(true)}
+          <button data-dbg="add" onClick={() => setShowNewLead(true)}
             className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 h-9 text-sm font-semibold text-white hover:bg-emerald-600 shadow-sm transition-colors">
             <Plus className="h-4 w-4" /> Add Lead
           </button>
