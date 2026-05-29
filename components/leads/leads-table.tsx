@@ -387,7 +387,7 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
 
       {/* Right panel */}
       {selectedLead && (
-        <div className="fixed right-0 top-0 h-full w-[500px] border-l border-zinc-800/80 bg-zinc-950 z-20 shadow-2xl">
+        <div className="fixed right-0 top-0 h-full w-[500px] border-l border-slate-200 bg-white z-20 shadow-2xl">
           <CompanyPanel lead={selectedLead} onClose={() => setSelectedLead(null)} onUpdate={handleLeadUpdate} />
         </div>
       )}

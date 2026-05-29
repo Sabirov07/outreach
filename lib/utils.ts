@@ -17,17 +17,17 @@ export function formatDate(date: Date | string | null): string {
 export function getStatusColor(status: string): string {
   switch (status) {
     case "NEW":
-      return "bg-zinc-800/80 text-zinc-400 border-zinc-700/60";
+      return "bg-slate-100 text-slate-600 border-slate-200";
     case "READY":
-      return "bg-blue-950/60 text-blue-400 border-blue-800/40";
+      return "bg-blue-50 text-blue-700 border-blue-100";
     case "CONTACTED":
-      return "bg-amber-950/60 text-amber-400 border-amber-800/40";
+      return "bg-amber-50 text-amber-700 border-amber-100";
     case "REPLIED":
-      return "bg-emerald-950/60 text-emerald-400 border-emerald-800/40";
+      return "bg-green-50 text-green-700 border-green-100";
     case "CLIENT":
-      return "bg-violet-950/60 text-violet-400 border-violet-800/40";
+      return "bg-violet-50 text-violet-700 border-violet-100";
     default:
-      return "bg-zinc-800/80 text-zinc-400 border-zinc-700/60";
+      return "bg-slate-100 text-slate-600 border-slate-200";
   }
 }
 
@@ -45,15 +45,15 @@ export function getStatusLabel(status: string): string {
 export function getQualityColor(quality: string): string {
   switch (quality) {
     case "NO_WEBSITE":
-      return "bg-red-950/60 text-red-400 border-red-900/40";
+      return "bg-rose-50 text-rose-700 border-rose-100";
     case "OLD":
-      return "bg-orange-950/60 text-orange-400 border-orange-900/40";
+      return "bg-orange-50 text-orange-700 border-orange-100";
     case "BAD":
-      return "bg-amber-950/60 text-amber-400 border-amber-900/40";
+      return "bg-amber-50 text-amber-700 border-amber-100";
     case "GOOD":
-      return "bg-emerald-950/60 text-emerald-400 border-emerald-900/40";
+      return "bg-emerald-50 text-emerald-700 border-emerald-100";
     default:
-      return "bg-zinc-800/60 text-zinc-500 border-zinc-700/40";
+      return "bg-slate-100 text-slate-500 border-slate-200";
   }
 }
 

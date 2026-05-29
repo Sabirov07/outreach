@@ -38,32 +38,32 @@ const STRATEGIES: {
     label: "All results",
     desc: "Show everything, sorted by quality",
     icon: <Layers className="h-3.5 w-3.5" />,
-    color: "border-zinc-700 text-zinc-400",
-    activeColor: "bg-zinc-800 border-zinc-600 text-zinc-200",
+    color: "border-slate-200 text-slate-500",
+    activeColor: "bg-slate-100 border-slate-300 text-slate-700",
   },
   {
     id: "no_website",
     label: "No website",
     desc: "Zero web presence — easiest sell",
     icon: <WifiOff className="h-3.5 w-3.5" />,
-    color: "border-zinc-700 text-zinc-400",
-    activeColor: "bg-red-950/60 border-red-800/60 text-red-400",
+    color: "border-slate-200 text-slate-500",
+    activeColor: "bg-rose-50 border-rose-200 text-rose-700",
   },
   {
     id: "old_bad",
     label: "Old / Bad site",
     desc: "Has a site but needs redesign",
     icon: <Clock className="h-3.5 w-3.5" />,
-    color: "border-zinc-700 text-zinc-400",
-    activeColor: "bg-amber-950/60 border-amber-800/60 text-amber-400",
+    color: "border-slate-200 text-slate-500",
+    activeColor: "bg-amber-50 border-amber-200 text-amber-700",
   },
   {
     id: "new_business",
     label: "New businesses",
     desc: "< 20 reviews — recently opened",
     icon: <MessageSquareOff className="h-3.5 w-3.5" />,
-    color: "border-zinc-700 text-zinc-400",
-    activeColor: "bg-violet-950/60 border-violet-800/60 text-violet-400",
+    color: "border-slate-200 text-slate-500",
+    activeColor: "bg-violet-50 border-violet-200 text-violet-700",
   },
 ];
 
@@ -155,12 +155,12 @@ export function DiscoveryClient() {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full bg-[#f6f7f9]">
       {/* Search */}
-      <div className="border-b border-zinc-800/80 px-5 py-4 space-y-3 bg-zinc-950 shrink-0">
+      <div className="border-b border-slate-200 px-6 py-4 space-y-3 bg-white shrink-0">
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-600 pointer-events-none" />
+            <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400 pointer-events-none" />
             <Input
               value={query}
               onChange={e => setQuery(e.target.value)}
@@ -171,7 +171,7 @@ export function DiscoveryClient() {
             />
           </div>
           <Button onClick={() => handleSearch()} disabled={loading || !query.trim()}
-            className="h-10 px-6 bg-white text-zinc-900 hover:bg-zinc-100 font-semibold text-sm shrink-0">
+            className="h-10 px-6 font-semibold text-sm shrink-0">
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Search"}
           </Button>
         </div>
@@ -180,7 +180,7 @@ export function DiscoveryClient() {
         <div className="flex flex-wrap gap-1.5">
           {QUICK_QUERIES.map(q => (
             <button key={q} onClick={() => { setQuery(q); handleSearch(q); }}
-              className="rounded-full border border-zinc-800 bg-zinc-900/60 px-3 py-1 text-xs text-zinc-500 hover:border-zinc-600 hover:text-zinc-300 transition-all hover:bg-zinc-800/60">
+              className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-500 hover:border-slate-300 hover:text-slate-700 transition-all hover:bg-slate-100">
               {q}
             </button>
           ))}
@@ -188,14 +188,14 @@ export function DiscoveryClient() {
       </div>
 
       {/* Strategy buttons */}
-      <div className="border-b border-zinc-800/80 px-5 py-3 bg-zinc-950/80 shrink-0">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-600 mb-2.5">Strategy</p>
+      <div className="border-b border-slate-200 px-6 py-3 bg-white shrink-0">
+        <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-2.5">Strategy</p>
         <div className="grid grid-cols-4 gap-2">
           {STRATEGIES.map(s => (
             <button key={s.id} onClick={() => setStrategy(s.id)}
               className={cn(
                 "flex flex-col items-start gap-1 rounded-xl border px-3 py-2.5 text-left transition-all",
-                strategy === s.id ? s.activeColor : "border-zinc-800 text-zinc-600 hover:border-zinc-700 hover:text-zinc-400 bg-zinc-900/40"
+                strategy === s.id ? s.activeColor : "border-slate-200 text-slate-500 hover:border-slate-300 hover:text-slate-700 bg-white"
               )}>
               <div className="flex items-center justify-between w-full">
                 <span className="flex items-center gap-1.5 text-xs font-semibold">

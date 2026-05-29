@@ -37,11 +37,11 @@ type Lead = {
 };
 
 const COLUMNS: { id: string; label: string; color: string }[] = [
-  { id: "NEW", label: "New", color: "border-zinc-700" },
-  { id: "READY", label: "Ready", color: "border-blue-700/60" },
-  { id: "CONTACTED", label: "Contacted", color: "border-yellow-700/60" },
-  { id: "REPLIED", label: "Replied", color: "border-green-700/60" },
-  { id: "CLIENT", label: "Client", color: "border-purple-700/60" },
+  { id: "NEW", label: "New", color: "border-slate-300" },
+  { id: "READY", label: "Ready", color: "border-blue-400" },
+  { id: "CONTACTED", label: "Contacted", color: "border-amber-400" },
+  { id: "REPLIED", label: "Replied", color: "border-green-400" },
+  { id: "CLIENT", label: "Client", color: "border-violet-400" },
 ];
 
 function LeadCard({ lead, isDragging }: { lead: Lead; isDragging?: boolean }) {
@@ -60,25 +60,25 @@ function LeadCard({ lead, isDragging }: { lead: Lead; isDragging?: boolean }) {
       style={style}
       {...attributes}
       {...listeners}
-      className="rounded-lg border border-zinc-800 bg-zinc-900 p-3 cursor-grab active:cursor-grabbing select-none hover:border-zinc-700 transition-colors"
+      className="rounded-xl border border-slate-200 bg-white p-3 cursor-grab active:cursor-grabbing select-none hover:border-slate-300 hover:shadow-sm transition-all"
     >
-      <p className="text-sm font-medium text-zinc-100 truncate">{lead.companyName}</p>
+      <p className="text-sm font-semibold text-slate-800 truncate">{lead.companyName}</p>
 
-      <div className="flex flex-wrap gap-1 mt-1.5">
+      <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
         <span
           className={cn(
-            "inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium",
+            "inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium border",
             getQualityColor(lead.websiteQuality)
           )}
         >
           {getQualityLabel(lead.websiteQuality)}
         </span>
         {lead.country && (
-          <span className="text-[10px] text-zinc-600">{lead.country}</span>
+          <span className="text-[10px] text-slate-400">{lead.country}</span>
         )}
       </div>
 
-      <div className="mt-2 flex items-center gap-3 text-[10px] text-zinc-600">
+      <div className="mt-2 flex items-center gap-3 text-[10px] text-slate-400">
         {lead.website && (
           <span className="flex items-center gap-0.5">
             <Globe className="h-2.5 w-2.5" />
@@ -94,7 +94,7 @@ function LeadCard({ lead, isDragging }: { lead: Lead; isDragging?: boolean }) {
       </div>
 
       {lead.lastContacted && (
-        <div className="mt-1.5 flex items-center gap-1 text-[10px] text-zinc-600">
+        <div className="mt-1.5 flex items-center gap-1 text-[10px] text-slate-400">
           <Clock className="h-2.5 w-2.5" />
           {formatDate(lead.lastContacted)}
         </div>
@@ -186,16 +186,16 @@ export function KanbanBoard({ initialLeads }: { initialLeads: Lead[] }) {
               key={col.id}
               id={col.id}
               className={cn(
-                "flex w-72 shrink-0 flex-col rounded-xl border-t-2 bg-zinc-900/50",
+                "flex w-72 shrink-0 flex-col rounded-xl border-t-2 bg-slate-100/70",
                 col.color
               )}
             >
               {/* Column header */}
               <div className="flex items-center justify-between px-3 py-2.5">
-                <span className="text-xs font-semibold text-zinc-300">
+                <span className="text-xs font-semibold text-slate-600">
                   {col.label}
                 </span>
-                <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-500">
+                <span className="rounded-full bg-white px-2 py-0.5 text-xs text-slate-500 ring-1 ring-slate-200">
                   {colLeads.length}
                 </span>
               </div>
@@ -216,7 +216,7 @@ export function KanbanBoard({ initialLeads }: { initialLeads: Lead[] }) {
                 </SortableContext>
 
                 {colLeads.length === 0 && (
-                  <div className="flex h-16 items-center justify-center rounded-lg border border-dashed border-zinc-800 text-xs text-zinc-700">
+                  <div className="flex h-16 items-center justify-center rounded-lg border border-dashed border-slate-300 text-xs text-slate-400">
                     Drop here
                   </div>
                 )}
@@ -228,9 +228,9 @@ export function KanbanBoard({ initialLeads }: { initialLeads: Lead[] }) {
 
       <DragOverlay>
         {activeLead && (
-          <div className="rotate-2 rounded-lg border border-zinc-700 bg-zinc-800 p-3 shadow-2xl w-72 opacity-95">
-            <p className="text-sm font-medium text-zinc-100">{activeLead.companyName}</p>
-            <span className={cn("text-[10px]", getQualityColor(activeLead.websiteQuality))}>
+          <div className="rotate-2 rounded-xl border border-slate-200 bg-white p-3 shadow-2xl w-72 opacity-95">
+            <p className="text-sm font-semibold text-slate-800">{activeLead.companyName}</p>
+            <span className={cn("inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium border mt-1", getQualityColor(activeLead.websiteQuality))}>
               {getQualityLabel(activeLead.websiteQuality)}
             </span>
           </div>

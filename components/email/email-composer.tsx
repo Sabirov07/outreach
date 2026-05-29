@@ -86,12 +86,12 @@ export function EmailComposer({ lead, onSent }: {
   if (sent) {
     return (
       <div className="flex flex-col items-center justify-center h-full gap-4 p-8">
-        <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center">
-          <Check className="h-8 w-8 text-green-500" />
+        <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center">
+          <Check className="h-8 w-8 text-emerald-600" />
         </div>
         <div className="text-center">
-          <h3 className="text-lg font-semibold text-white">Email Sent!</h3>
-          <p className="text-sm text-zinc-500 mt-1">Your email has been delivered to {lead.email}</p>
+          <h3 className="text-lg font-semibold text-slate-900">Email Sent!</h3>
+          <p className="text-sm text-slate-500 mt-1">Your email has been delivered to {lead.email}</p>
         </div>
         <Button onClick={() => setSent(false)} variant="outline" className="mt-4">
           Send Another Email
@@ -103,29 +103,29 @@ export function EmailComposer({ lead, onSent }: {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-zinc-800 bg-zinc-900/50">
+      <div className="px-4 py-3 border-b border-slate-200 bg-slate-50">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Mail className="h-4 w-4 text-blue-400" />
-            <span className="text-sm font-medium text-white">Send Email</span>
+            <Mail className="h-4 w-4 text-emerald-600" />
+            <span className="text-sm font-medium text-slate-900">Send Email</span>
           </div>
           {lead.email ? (
-            <span className="text-xs text-zinc-500 bg-zinc-800 px-2 py-1 rounded">{lead.email}</span>
+            <span className="text-xs text-slate-500 bg-white border border-slate-200 px-2 py-1 rounded">{lead.email}</span>
           ) : (
-            <span className="text-xs text-red-400">No email</span>
+            <span className="text-xs text-rose-500">No email</span>
           )}
         </div>
       </div>
 
       {/* Quick Templates */}
-      <div className="px-4 py-3 border-b border-zinc-800">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-600 mb-2">Quick Templates</p>
+      <div className="px-4 py-3 border-b border-slate-200">
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Quick Templates</p>
         <div className="flex flex-wrap gap-2">
           {templates.slice(0, 4).map((t) => (
             <button
               key={t.id}
               onClick={() => applyTemplate(t)}
-              className="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-700 bg-zinc-800/50 text-zinc-300 hover:bg-zinc-700 hover:border-zinc-600 transition-colors"
+              className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:border-slate-300 transition-colors"
             >
               {t.name}
             </button>
@@ -133,7 +133,7 @@ export function EmailComposer({ lead, onSent }: {
           <button
             onClick={handleGenerate}
             disabled={generating}
-            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-violet-600/20 border border-violet-500/30 text-violet-400 hover:bg-violet-600/30 transition-colors flex items-center gap-1.5"
+            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-violet-50 border border-violet-200 text-violet-700 hover:bg-violet-100 transition-colors flex items-center gap-1.5"
           >
             {generating ? <Loader2 className="h-3 w-3 animate-spin" /> : <Zap className="h-3 w-3" />}
             AI Generate
@@ -142,12 +142,12 @@ export function EmailComposer({ lead, onSent }: {
       </div>
 
       {/* Subject */}
-      <div className="px-4 py-3 border-b border-zinc-800">
+      <div className="px-4 py-3 border-b border-slate-200">
         <input
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           placeholder="Email subject..."
-          className="w-full bg-transparent text-sm text-white placeholder:text-zinc-600 focus:outline-none"
+          className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
         />
       </div>
 
@@ -157,16 +157,16 @@ export function EmailComposer({ lead, onSent }: {
           value={body}
           onChange={(e) => setBody(e.target.value)}
           placeholder="Write your email body..."
-          className="h-full min-h-[200px] bg-zinc-900/50 border-zinc-800 text-sm resize-none focus:ring-0 focus:border-zinc-700"
+          className="h-full min-h-[200px] text-sm resize-none"
         />
       </div>
 
       {/* Send Button */}
-      <div className="px-4 py-3 border-t border-zinc-800 bg-zinc-900/50">
+      <div className="px-4 py-3 border-t border-slate-200 bg-slate-50">
         <Button
           onClick={handleSend}
           disabled={sending || !canSend}
-          className="w-full h-11 text-sm font-semibold bg-blue-600 hover:bg-blue-700 disabled:bg-zinc-800 disabled:text-zinc-600"
+          className="w-full h-11 text-sm font-semibold disabled:bg-slate-200 disabled:text-slate-400"
         >
           {sending ? (
             <>

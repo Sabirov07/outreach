@@ -30,13 +30,13 @@ function Dialog({ open, onClose, children, className }: DialogProps) {
       />
       <div
         className={cn(
-          "relative z-10 w-full max-w-lg rounded-xl border border-zinc-800 bg-zinc-950 p-6 shadow-2xl",
+          "relative z-10 w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl",
           className
         )}
       >
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 text-zinc-500 hover:text-zinc-300 transition-colors"
+          className="absolute right-4 top-4 text-slate-400 hover:text-slate-600 transition-colors"
         >
           <X className="h-4 w-4" />
         </button>
@@ -55,7 +55,7 @@ function DialogTitle({
 }) {
   return (
     <h2
-      className={cn("text-lg font-semibold text-zinc-100 mb-4", className)}
+      className={cn("text-lg font-semibold text-slate-900 mb-4", className)}
     >
       {children}
     </h2>

@@ -12,21 +12,21 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          "inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 disabled:pointer-events-none disabled:opacity-50",
+          "inline-flex items-center justify-center rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:pointer-events-none disabled:opacity-50",
           {
-            "bg-white text-zinc-950 shadow hover:bg-zinc-100":
+            "bg-emerald-500 text-white shadow-sm hover:bg-emerald-600":
               variant === "default",
-            "border border-zinc-700 bg-transparent text-zinc-300 hover:bg-zinc-800 hover:text-white":
+            "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50":
               variant === "outline",
-            "hover:bg-zinc-800 hover:text-white text-zinc-400":
+            "text-slate-500 hover:bg-slate-100 hover:text-slate-800":
               variant === "ghost",
-            "bg-red-600 text-white hover:bg-red-700": variant === "destructive",
-            "bg-zinc-800 text-zinc-200 hover:bg-zinc-700":
+            "bg-rose-500 text-white hover:bg-rose-600": variant === "destructive",
+            "bg-slate-100 text-slate-700 hover:bg-slate-200":
               variant === "secondary",
           },
           {
             "h-9 px-4 py-2 text-sm": size === "default",
-            "h-7 px-3 text-xs": size === "sm",
+            "h-8 px-3 text-xs": size === "sm",
             "h-10 px-6 text-base": size === "lg",
             "h-9 w-9": size === "icon",
           },

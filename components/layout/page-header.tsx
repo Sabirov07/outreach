@@ -20,14 +20,14 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-zinc-800/60 bg-zinc-950/60 px-5 backdrop-blur-sm">
+    <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white/70 px-6 backdrop-blur-sm">
       <div className="flex min-w-0 items-center gap-3">
         <div className="min-w-0">
-          <h1 className="truncate text-base font-semibold leading-tight text-white">
+          <h1 className="truncate text-lg font-bold leading-tight text-slate-900">
             {title}
           </h1>
           {subtitle && (
-            <p className="truncate text-xs leading-tight text-zinc-500">
+            <p className="truncate text-xs leading-tight text-slate-500">
               {subtitle}
             </p>
           )}
@@ -44,7 +44,7 @@ export function PageHeader({
 /** Small rounded count pill for use in the header `badge` slot. */
 export function CountBadge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-full bg-zinc-800/80 px-2.5 py-0.5 text-xs font-semibold text-zinc-300 ring-1 ring-inset ring-zinc-700/50">
+    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-500">
       {children}
     </span>
   );
