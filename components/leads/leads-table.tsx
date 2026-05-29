@@ -87,10 +87,13 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
     });
   }, [leads, statusFilter, qualityFilter]);
 
-  // Memoize selected IDs
-  const selectedIds = React.useMemo(() => 
-    Object.keys(rowSelection).filter(id => rowSelection[id]),
-    [rowSelection]
+  // Memoize selected lead IDs (map row keys -> actual lead ids)
+  const selectedIds = React.useMemo(() =>
+    Object.keys(rowSelection)
+      .filter(k => rowSelection[k])
+      .map(k => filteredLeads[parseInt(k)]?.id)
+      .filter(Boolean) as string[],
+    [rowSelection, filteredLeads]
   );
 
   const columns: ColumnDef<Lead>[] = [
@@ -209,11 +212,6 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
     getFilteredRowModel: getFilteredRowModel(),
     enableRowSelection: true,
   });
-
-  const selectedIds = Object.keys(rowSelection)
-    .filter(k => rowSelection[k])
-    .map(k => filteredLeads[parseInt(k)]?.id)
-    .filter(Boolean);
 
   const handleDelete = async () => {
     if (!selectedIds.length || !confirm(`Delete ${selectedIds.length} lead(s)?`)) return;
