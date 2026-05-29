@@ -62,21 +62,21 @@ export function StatsCards({ leads }: { leads: Lead[] }) {
   ];
 
   return (
-    <div className="grid grid-cols-5 gap-3 px-4 py-3 border-b border-zinc-800/50 bg-zinc-900/30">
+    <div className="grid grid-cols-5 gap-4 px-6 py-5 border-b border-zinc-800/50 bg-zinc-900/30">
       {stats.map((stat) => (
         <div
           key={stat.label}
           className={cn(
-            "group flex items-center gap-3 px-4 py-2.5 rounded-xl border backdrop-blur-sm transition-all hover:bg-zinc-900/40",
+            "group flex items-center gap-3.5 px-5 py-4 rounded-2xl border backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:bg-zinc-900/40",
             stat.bg, stat.border
           )}
         >
-          <div className={cn("p-2 rounded-lg bg-zinc-900/50 transition-transform group-hover:scale-105", stat.color)}>
-            <stat.icon className="h-4 w-4" />
+          <div className={cn("p-2.5 rounded-xl bg-zinc-900/50 transition-transform group-hover:scale-105", stat.color)}>
+            <stat.icon className="h-5 w-5" />
           </div>
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-0.5">
             <span className="text-[10px] font-medium text-zinc-500 uppercase tracking-wide">{stat.label}</span>
-            <span className="text-lg font-bold text-white tabular-nums leading-tight">{stat.value}</span>
+            <span className="text-2xl font-bold text-white tabular-nums leading-none">{stat.value}</span>
           </div>
         </div>
       ))}

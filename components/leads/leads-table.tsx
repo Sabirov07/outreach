@@ -238,15 +238,15 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
       <div className={cn("flex flex-col flex-1 min-w-0 overflow-hidden", selectedLead && "mr-[500px]")}>
 
         {/* Toolbar */}
-        <div className="flex items-center gap-2 px-4 h-12 border-b border-zinc-800/80 bg-zinc-950 shrink-0">
+        <div className="flex items-center gap-2.5 px-6 h-14 border-b border-zinc-800/80 bg-zinc-950 shrink-0">
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-zinc-600 pointer-events-none" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-600 pointer-events-none" />
             <Input
               placeholder="Search…"
               value={globalFilter}
               onChange={e => setGlobalFilter(e.target.value)}
-              className="pl-8 h-7 w-56 text-xs bg-zinc-900/60 border-zinc-800"
+              className="pl-9 h-9 w-64 text-sm bg-zinc-900/60 border-zinc-800"
             />
           </div>
 
@@ -254,13 +254,13 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
           <button
             onClick={() => setShowFilters(f => !f)}
             className={cn(
-              "flex items-center gap-1.5 rounded-md px-2.5 h-7 text-xs font-medium border transition-colors",
+              "flex items-center gap-1.5 rounded-lg px-3 h-9 text-sm font-medium border transition-colors",
               showFilters
                 ? "bg-zinc-800 border-zinc-700 text-zinc-200"
                 : "border-zinc-800 text-zinc-500 hover:text-zinc-300 hover:border-zinc-700"
             )}
           >
-            <SlidersHorizontal className="h-3 w-3" />
+            <SlidersHorizontal className="h-3.5 w-3.5" />
             Filters
             {(statusFilter !== "ALL" || qualityFilter !== "ALL") && (
               <span className="ml-0.5 h-1.5 w-1.5 rounded-full bg-blue-400" />
@@ -270,9 +270,9 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
           {showFilters && (
             <>
               <Select options={STATUS_OPTIONS} value={statusFilter}
-                onChange={e => setStatusFilter(e.target.value)} className="h-7 w-36 text-xs" />
+                onChange={e => setStatusFilter(e.target.value)} className="h-9 w-36 text-sm" />
               <Select options={QUALITY_OPTIONS} value={qualityFilter}
-                onChange={e => setQualityFilter(e.target.value)} className="h-7 w-32 text-xs" />
+                onChange={e => setQualityFilter(e.target.value)} className="h-9 w-32 text-sm" />
             </>
           )}
 
@@ -280,31 +280,31 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
 
           {/* Bulk actions */}
           {selectedIds.length > 0 && (
-            <div className="flex items-center gap-1.5 border-r border-zinc-800 pr-3 mr-1">
+            <div className="flex items-center gap-2 border-r border-zinc-800 pr-3 mr-1">
               <span className="text-xs text-zinc-500">{selectedIds.length} selected</span>
               <Button size="sm" variant="outline" onClick={() => setShowBulkEmail(true)}
-                className="h-7 text-xs border-zinc-700">
-                <Send className="h-3 w-3 mr-1" /> Email {selectedIds.length}
+                className="h-9 text-sm border-zinc-700">
+                <Send className="h-3.5 w-3.5 mr-1" /> Email {selectedIds.length}
               </Button>
-              <Button size="sm" variant="destructive" onClick={handleDelete} className="h-7 text-xs">
-                <Trash2 className="h-3 w-3" />
+              <Button size="sm" variant="destructive" onClick={handleDelete} className="h-9 w-9 p-0">
+                <Trash2 className="h-3.5 w-3.5" />
               </Button>
             </div>
           )}
 
           <button onClick={() => setShowCSVImport(true)}
-            className="flex items-center gap-1.5 rounded-md px-2.5 h-7 text-xs font-medium border border-zinc-800 text-zinc-500 hover:text-zinc-300 hover:border-zinc-700 transition-colors">
-            <Upload className="h-3 w-3" /> Import
+            className="flex items-center gap-1.5 rounded-lg px-3 h-9 text-sm font-medium border border-zinc-800 text-zinc-500 hover:text-zinc-300 hover:border-zinc-700 transition-colors">
+            <Upload className="h-3.5 w-3.5" /> Import
           </button>
 
-          <Button size="sm" onClick={() => setShowNewLead(true)} className="h-7 text-xs bg-white text-zinc-900 hover:bg-zinc-100 font-semibold">
-            <Plus className="h-3.5 w-3.5 mr-1" /> New
-            <kbd className="ml-1.5 text-[9px] opacity-50 font-mono">N</kbd>
+          <Button size="sm" onClick={() => setShowNewLead(true)} className="h-9 px-4 text-sm bg-white text-zinc-900 hover:bg-zinc-100 font-semibold">
+            <Plus className="h-4 w-4 mr-1" /> New
+            <kbd className="ml-1.5 text-[10px] opacity-50 font-mono">N</kbd>
           </Button>
         </div>
 
         {/* Stats row */}
-        <div className="flex items-center gap-5 px-4 h-8 border-b border-zinc-800/50 bg-zinc-950/80 shrink-0 text-xs text-zinc-600">
+        <div className="flex items-center gap-6 px-6 h-10 border-b border-zinc-800/50 bg-zinc-950/80 shrink-0 text-xs text-zinc-600">
           <span><span className="text-zinc-400 font-medium">{filteredLeads.length}</span> leads</span>
           <span><span className="text-zinc-400 font-medium">{filteredLeads.filter(l => l.status === "CLIENT").length}</span> clients</span>
           <span><span className="text-zinc-400 font-medium">{filteredLeads.filter(l => l.status === "REPLIED").length}</span> replied</span>
@@ -320,9 +320,12 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
           <table className="w-full text-sm border-collapse">
             <thead className="sticky top-0 z-10 bg-zinc-950">
               <tr className="border-b border-zinc-800/80">
-                {table.getHeaderGroups()[0].headers.map(header => (
+                {table.getHeaderGroups()[0].headers.map((header, i) => (
                   <th key={header.id}
-                    className="px-3 py-2.5 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wide whitespace-nowrap">
+                    className={cn(
+                      "py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wide whitespace-nowrap",
+                      i === 0 ? "pl-6 pr-3" : "px-3",
+                    )}>
                     {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                   </th>
                 ))}
@@ -337,8 +340,11 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
                       ? "bg-zinc-800/70"
                       : "hover:bg-zinc-900/60"
                   )}>
-                  {row.getVisibleCells().map(cell => (
-                    <td key={cell.id} className="px-3 py-2.5 whitespace-nowrap">
+                  {row.getVisibleCells().map((cell, i) => (
+                    <td key={cell.id} className={cn(
+                      "py-3.5 whitespace-nowrap",
+                      i === 0 ? "pl-6 pr-3" : "px-3",
+                    )}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}
