@@ -13,6 +13,13 @@
   margin: 0;
 }
 
+/* Keep the root at 16px so Tailwind's rem-based scale renders at its
+   intended size. Setting a smaller font-size here shrinks the ENTIRE UI
+   (every rem-based width/height/padding), which reads as "zoomed out". */
+html {
+  font-size: 16px;
+}
+
 html,
 body {
   height: 100%;
@@ -22,7 +29,6 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-size: 14px;
   line-height: 1.5;
   letter-spacing: -0.006em;
 }

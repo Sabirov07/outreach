@@ -57,7 +57,7 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="flex h-screen w-60 flex-col bg-[#13151d] border-r border-white/5">
+    <aside className="flex h-screen w-60 shrink-0 flex-col bg-[#13151d] border-r border-white/5">
       {/* Logo */}
       <div className="flex h-16 items-center gap-3 px-5">
         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg shadow-emerald-500/20">

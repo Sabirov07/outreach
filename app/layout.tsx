@@ -17,7 +17,7 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <body className="flex h-screen overflow-hidden bg-zinc-950 text-zinc-100 antialiased">
         <Sidebar />
-        <main className="flex-1 overflow-hidden">
+        <main className="flex-1 min-w-0 overflow-hidden">
           {children}
         </main>
         <Toaster
