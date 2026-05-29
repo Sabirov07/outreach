@@ -79,9 +79,9 @@ table {
   width: 100%;
 }
 
-/* Input improvements */
+/* Input improvements — let Tailwind text utilities control size */
 input, textarea, select {
-  font-size: 13px;
+  font-size: inherit;
 }
 
 input::placeholder,
@@ -99,7 +99,7 @@ select:focus {
 
 /* Button improvements */
 button {
-  font-size: 13px;
+  font-size: inherit;
   cursor: pointer;
   transition: all 0.15s ease;
 }
