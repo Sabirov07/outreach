@@ -28,7 +28,7 @@ export default async function DashboardPage() {
       </header>
 
       {/* Tabs + table card */}
-      <div className="flex-1 overflow-hidden">
+      <div className="min-w-0 flex-1 overflow-hidden">
         <LeadsTable initialLeads={leads || []} />
       </div>
     </div>
