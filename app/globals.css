@@ -7,10 +7,12 @@
   --primary-foreground: #ffffff;
 }
 
-/* NOTE: Do NOT add an unlayered `* { padding: 0; margin: 0 }` reset here.
-   In Tailwind v4 unlayered rules override every layered utility, which would
-   silently kill all px-*/py-*/m-* spacing across the app. Tailwind's preflight
-   already resets margins, padding and box-sizing inside its base layer. */
+/*
+  NOTE: Do NOT add an unlayered universal padding/margin reset here.
+  In Tailwind v4, unlayered rules override every layered utility, which would
+  silently kill all spacing utilities across the app. Tailwind's preflight
+  already resets margins, padding and box-sizing inside its base layer.
+*/
 
 /* Keep the root at 16px so Tailwind's rem-based scale renders at its
    intended size. Setting a smaller font-size here shrinks the ENTIRE UI

@@ -237,7 +237,7 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
   };
 
   return (
-    <div data-dbg="root" className={cn("flex h-full min-w-0 flex-col overflow-hidden px-6 pb-6", selectedLead && "mr-[500px]")}>
+    <div className={cn("flex h-full min-w-0 flex-col overflow-hidden px-6 pb-6", selectedLead && "mr-[500px]")}>
 
       {/* Tabs (segmented) */}
       <div className="flex items-center gap-1 py-3 shrink-0">
@@ -261,10 +261,10 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
       </div>
 
       {/* Card */}
-      <div data-dbg="card" className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
         {/* Toolbar */}
-        <div data-dbg="toolbar" className="flex items-center gap-2.5 px-4 h-16 border-b border-slate-100 shrink-0">
+        <div className="flex items-center gap-2.5 px-4 h-16 border-b border-slate-100 shrink-0">
           <div className="relative">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 pointer-events-none" />
             <input
@@ -324,7 +324,7 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
             <Upload className="h-3.5 w-3.5" /> Import
           </button>
 
-          <button data-dbg="add" onClick={() => setShowNewLead(true)}
+          <button onClick={() => setShowNewLead(true)}
             className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 h-9 text-sm font-semibold text-white hover:bg-emerald-600 shadow-sm transition-colors">
             <Plus className="h-4 w-4" /> Add Lead
           </button>
