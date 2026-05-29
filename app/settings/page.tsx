@@ -1,47 +1,74 @@
+import { PageHeader } from "@/components/layout/page-header";
+import { Database, Cloud, Sparkles, Mail, MapPin, Keyboard } from "lucide-react";
+
+const API_KEYS = [
+  { key: "DATABASE_URL", label: "Database", desc: "PostgreSQL connection", icon: Database },
+  { key: "SUPABASE_URL", label: "Supabase", desc: "Storage & auth", icon: Cloud },
+  { key: "OPENAI_API_KEY", label: "OpenAI", desc: "Email generation", icon: Sparkles },
+  { key: "RESEND_API_KEY", label: "Resend", desc: "Email delivery", icon: Mail },
+  { key: "GOOGLE_PLACES", label: "Google Places", desc: "Company discovery", icon: MapPin },
+];
+
+const SHORTCUTS = [
+  { key: "N", action: "New lead" },
+  { key: "E", action: "Compose email" },
+  { key: "Esc", action: "Close panel / dialog" },
+];
+
 export default function SettingsPage() {
   return (
     <div className="flex h-full flex-col">
-      {/* Compact Header */}
-      <div className="flex items-center justify-between px-4 py-2 border-b border-zinc-800/50 bg-zinc-950/50">
-        <div className="flex items-center gap-3">
-          <h1 className="text-base font-semibold text-white">Settings</h1>
-          <span className="text-xs text-zinc-500">API keys & config</span>
-        </div>
-      </div>
+      <PageHeader title="Settings" subtitle="API keys & configuration" />
 
-      <div className="flex-1 overflow-y-auto p-4">
-        <div className="max-w-xl space-y-4">
+      <div className="flex-1 overflow-y-auto p-6">
+        <div className="mx-auto max-w-2xl space-y-8">
           {/* API Keys */}
           <section>
-            <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">API Keys</h2>
-            <div className="rounded-lg border border-zinc-800 divide-y divide-zinc-800 bg-zinc-900/30">
-              {[
-                { key: "DATABASE_URL", label: "Database" },
-                { key: "SUPABASE_URL", label: "Supabase" },
-                { key: "OPENAI_API_KEY", label: "OpenAI" },
-                { key: "RESEND_API_KEY", label: "Resend" },
-                { key: "GOOGLE_PLACES", label: "Google Places" },
-              ].map((item) => (
-                <div key={item.key} className="flex items-center justify-between px-3 py-2">
-                  <span className="text-sm text-zinc-300">{item.label}</span>
-                  <kbd className="text-xs font-mono text-zinc-600 bg-zinc-800 px-2 py-0.5 rounded">{item.key}</kbd>
+            <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              Integrations
+            </h2>
+            <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
+              {API_KEYS.map((item, i) => (
+                <div
+                  key={item.key}
+                  className={`flex items-center gap-3 px-4 py-3 transition-colors hover:bg-zinc-800/30 ${
+                    i !== 0 ? "border-t border-zinc-800/70" : ""
+                  }`}
+                >
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-800/80 text-zinc-400">
+                    <item.icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-zinc-200">{item.label}</p>
+                    <p className="text-xs text-zinc-500">{item.desc}</p>
+                  </div>
+                  <kbd className="shrink-0 rounded bg-zinc-800 px-2 py-0.5 font-mono text-xs text-zinc-500">
+                    {item.key}
+                  </kbd>
                 </div>
               ))}
             </div>
+            <p className="mt-2 px-1 text-xs text-zinc-600">
+              Configure these in your <code className="text-zinc-500">.env</code> file.
+            </p>
           </section>
 
           {/* Shortcuts */}
           <section>
-            <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Shortcuts</h2>
-            <div className="rounded-lg border border-zinc-800 divide-y divide-zinc-800 bg-zinc-900/30">
-              {[
-                { key: "N", action: "New lead" },
-                { key: "E", action: "Compose email" },
-                { key: "Esc", action: "Close" },
-              ].map((s) => (
-                <div key={s.key} className="flex items-center justify-between px-3 py-2">
-                  <span className="text-sm text-zinc-400">{s.action}</span>
-                  <kbd className="text-xs">{s.key}</kbd>
+            <h2 className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <Keyboard className="h-3.5 w-3.5" />
+              Keyboard Shortcuts
+            </h2>
+            <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
+              {SHORTCUTS.map((s, i) => (
+                <div
+                  key={s.key}
+                  className={`flex items-center justify-between px-4 py-2.5 ${
+                    i !== 0 ? "border-t border-zinc-800/70" : ""
+                  }`}
+                >
+                  <span className="text-sm text-zinc-300">{s.action}</span>
+                  <kbd>{s.key}</kbd>
                 </div>
               ))}
             </div>
