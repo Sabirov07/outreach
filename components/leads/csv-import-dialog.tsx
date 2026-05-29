@@ -68,18 +68,18 @@ export function CSVImportDialog({
       <div className="space-y-4">
         <div
           {...getRootProps()}
-          className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
-            isDragActive ? "border-blue-500 bg-blue-500/10" : "border-zinc-700 hover:border-zinc-600"
+          className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors ${
+            isDragActive ? "border-emerald-400 bg-emerald-50" : "border-slate-200 hover:border-slate-300 bg-slate-50"
           }`}
         >
           <input {...getInputProps()} />
-          <Upload className="h-8 w-8 text-zinc-600 mx-auto mb-2" />
+          <Upload className="h-8 w-8 text-slate-400 mx-auto mb-2" />
           {isDragActive ? (
-            <p className="text-sm text-blue-400">Drop CSV here...</p>
+            <p className="text-sm text-emerald-600">Drop CSV here...</p>
           ) : (
             <>
-              <p className="text-sm text-zinc-400">Drop CSV here or click to browse</p>
-              <p className="text-xs text-zinc-600 mt-1">
+              <p className="text-sm text-slate-600">Drop CSV here or click to browse</p>
+              <p className="text-xs text-slate-400 mt-1">
                 Columns: companyName, website, email, country, industry, notes
               </p>
             </>
@@ -87,10 +87,10 @@ export function CSVImportDialog({
         </div>
 
         {parsed.length > 0 && (
-          <div className="flex items-center gap-2 rounded-md bg-zinc-900 border border-zinc-800 px-3 py-2">
-            <FileText className="h-4 w-4 text-zinc-500" />
-            <span className="text-sm text-zinc-300">{parsed.length} rows loaded</span>
-            <Check className="h-4 w-4 text-green-400 ml-auto" />
+          <div className="flex items-center gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+            <FileText className="h-4 w-4 text-slate-400" />
+            <span className="text-sm text-slate-700">{parsed.length} rows loaded</span>
+            <Check className="h-4 w-4 text-emerald-500 ml-auto" />
           </div>
         )}
 

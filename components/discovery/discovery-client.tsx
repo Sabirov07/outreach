@@ -218,13 +218,13 @@ export function DiscoveryClient() {
 
       {/* Results toolbar */}
       {results.length > 0 && visibleResults.length > 0 && (
-        <div className="flex items-center justify-between px-5 py-2 border-b border-zinc-800/60 bg-zinc-950 shrink-0">
-          <p className="text-xs text-zinc-500">
-            <span className="text-zinc-300 font-medium">{visibleResults.length}</span> results
-            {strategy === "new_business" && <span className="text-zinc-600"> · under 20 reviews</span>}
+        <div className="flex items-center justify-between px-6 py-2 border-b border-slate-200 bg-white shrink-0">
+          <p className="text-xs text-slate-500">
+            <span className="text-slate-700 font-medium">{visibleResults.length}</span> results
+            {strategy === "new_business" && <span className="text-slate-400"> · under 20 reviews</span>}
           </p>
           <Button size="sm" variant="outline" onClick={handleSaveAll}
-            disabled={savingAll || unsavedCount === 0} className="h-7 text-xs border-zinc-700">
+            disabled={savingAll || unsavedCount === 0} className="h-8 text-xs">
             {savingAll ? <Loader2 className="h-3 w-3 mr-1.5 animate-spin" /> : <Plus className="h-3 w-3 mr-1.5" />}
             Save all ({unsavedCount})
           </Button>
@@ -232,23 +232,25 @@ export function DiscoveryClient() {
       )}
 
       {/* Results */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto bg-white">
         {loading && (
           <div className="flex flex-col items-center justify-center py-24 gap-3">
             <div className="relative">
-              <Globe className="h-10 w-10 text-zinc-800" />
-              <Loader2 className="absolute inset-0 h-10 w-10 animate-spin text-blue-500/40" />
+              <Globe className="h-10 w-10 text-slate-200" />
+              <Loader2 className="absolute inset-0 h-10 w-10 animate-spin text-emerald-500/50" />
             </div>
-            <p className="text-sm text-zinc-500">Scanning Google Maps…</p>
-            <p className="text-xs text-zinc-700">Detecting website quality for each result</p>
+            <p className="text-sm text-slate-500">Scanning Google Maps…</p>
+            <p className="text-xs text-slate-400">Detecting website quality for each result</p>
           </div>
         )}
 
         {!loading && results.length === 0 && (
           <div className="flex flex-col items-center justify-center py-24 gap-3 text-center px-8">
-            <Search className="h-12 w-12 text-zinc-800" />
-            <p className="text-sm font-medium text-zinc-500">Search for companies</p>
-            <p className="text-xs text-zinc-700 max-w-xs">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100">
+              <Search className="h-7 w-7 text-slate-400" />
+            </div>
+            <p className="text-sm font-medium text-slate-600">Search for companies</p>
+            <p className="text-xs text-slate-400 max-w-xs">
               Pick a strategy above, then search. Results auto-filter to match your target.
             </p>
           </div>
@@ -256,17 +258,17 @@ export function DiscoveryClient() {
 
         {!loading && results.length > 0 && visibleResults.length === 0 && (
           <div className="flex flex-col items-center justify-center py-16 gap-2 text-center px-8">
-            <Sparkles className="h-10 w-10 text-zinc-800" />
-            <p className="text-sm text-zinc-500">No matches for this strategy</p>
-            <button onClick={() => setStrategy("all")} className="text-xs text-blue-400 hover:underline mt-1">
+            <Sparkles className="h-10 w-10 text-slate-300" />
+            <p className="text-sm text-slate-500">No matches for this strategy</p>
+            <button onClick={() => setStrategy("all")} className="text-xs text-emerald-600 hover:underline mt-1">
               Show all {results.length} results →
             </button>
           </div>
         )}
 
-        <div className="divide-y divide-zinc-800/40">
+        <div className="divide-y divide-slate-100">
           {visibleResults.map(lead => (
-            <div key={lead.placeId} className="flex items-center gap-4 px-5 py-3.5 hover:bg-zinc-900/40 transition-colors">
+            <div key={lead.placeId} className="flex items-center gap-4 px-6 py-3.5 hover:bg-slate-50 transition-colors">
               {/* Quality badge */}
               <div className="shrink-0 w-24">
                 <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium border", getQualityColor(lead.websiteQuality))}>
@@ -277,46 +279,46 @@ export function DiscoveryClient() {
               {/* Info */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <p className="text-sm font-medium text-zinc-100">{lead.name}</p>
+                  <p className="text-sm font-medium text-slate-800">{lead.name}</p>
                   {lead.reviewCount !== undefined && lead.reviewCount < 20 && (
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-violet-950/60 border border-violet-800/40 px-1.5 py-0.5 text-[10px] text-violet-400">
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-violet-50 border border-violet-100 px-1.5 py-0.5 text-[10px] text-violet-700">
                       <MessageSquareOff className="h-2.5 w-2.5" />
                       {lead.reviewCount} reviews
                     </span>
                   )}
                 </div>
-                <div className="flex items-center flex-wrap gap-x-3 gap-y-0.5 mt-0.5 text-xs text-zinc-600">
+                <div className="flex items-center flex-wrap gap-x-3 gap-y-0.5 mt-0.5 text-xs text-slate-400">
                   {lead.website ? (
                     <a href={lead.website} target="_blank" rel="noopener noreferrer"
-                      className="flex items-center gap-1 text-blue-400 hover:underline truncate max-w-[200px]"
+                      className="flex items-center gap-1 text-emerald-600 hover:underline truncate max-w-[200px]"
                       onClick={e => e.stopPropagation()}>
                       <Globe className="h-3 w-3 shrink-0" />
                       {lead.website.replace(/^https?:\/\//, "").slice(0, 32)}
                     </a>
                   ) : (
-                    <span className="flex items-center gap-1 text-red-500/70 font-medium">
+                    <span className="flex items-center gap-1 text-rose-500 font-medium">
                       <WifiOff className="h-3 w-3" /> No website
                     </span>
                   )}
                   {lead.phone && <span className="flex items-center gap-1"><Phone className="h-3 w-3" />{lead.phone}</span>}
                   {lead.address && <span className="flex items-center gap-1 truncate max-w-[220px]"><MapPin className="h-3 w-3 shrink-0" />{lead.address.slice(0, 45)}</span>}
                   {lead.rating !== undefined && (
-                    <span className="flex items-center gap-0.5 text-amber-500/80">
+                    <span className="flex items-center gap-0.5 text-amber-500">
                       <Star className="h-3 w-3" fill="currentColor" />
                       {lead.rating.toFixed(1)}
-                      {lead.reviewCount !== undefined && <span className="text-zinc-700 ml-0.5">({lead.reviewCount})</span>}
+                      {lead.reviewCount !== undefined && <span className="text-slate-400 ml-0.5">({lead.reviewCount})</span>}
                     </span>
                   )}
                 </div>
               </div>
 
               {saved.has(lead.placeId) ? (
-                <div className="flex items-center gap-1.5 text-xs text-emerald-400 shrink-0">
+                <div className="flex items-center gap-1.5 text-xs text-emerald-600 shrink-0">
                   <CheckCircle className="h-4 w-4" /> Saved
                 </div>
               ) : (
                 <button onClick={() => handleSaveOne(lead)}
-                  className="shrink-0 flex items-center gap-1 rounded-lg border border-zinc-700 px-3 py-1.5 text-xs text-zinc-400 hover:border-zinc-500 hover:text-zinc-200 transition-colors bg-zinc-900/60">
+                  className="shrink-0 flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-600 hover:border-slate-300 hover:bg-slate-50 transition-colors">
                   <Plus className="h-3.5 w-3.5" /> Add
                 </button>
               )}

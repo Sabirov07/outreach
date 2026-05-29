@@ -92,7 +92,7 @@ export function NewLeadDialog({
       <DialogTitle>New Lead</DialogTitle>
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
-          <label className="text-xs text-zinc-400 mb-1 block">Company Name *</label>
+          <label className="text-xs text-slate-500 mb-1 block font-medium">Company Name *</label>
           <Input
             autoFocus
             value={form.companyName}
@@ -102,7 +102,7 @@ export function NewLeadDialog({
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-xs text-zinc-400 mb-1 block">Website</label>
+            <label className="text-xs text-slate-500 mb-1 block font-medium">Website</label>
             <Input
               value={form.website}
               onChange={(e) => setForm((f) => ({ ...f, website: e.target.value }))}
@@ -110,7 +110,7 @@ export function NewLeadDialog({
             />
           </div>
           <div>
-            <label className="text-xs text-zinc-400 mb-1 block">Email</label>
+            <label className="text-xs text-slate-500 mb-1 block font-medium">Email</label>
             <Input
               type="email"
               value={form.email}
@@ -121,14 +121,14 @@ export function NewLeadDialog({
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-xs text-zinc-400 mb-1 block">Country</label>
+            <label className="text-xs text-slate-500 mb-1 block font-medium">Country</label>
             <Input
               value={form.country}
               onChange={(e) => setForm((f) => ({ ...f, country: e.target.value }))}
             />
           </div>
           <div>
-            <label className="text-xs text-zinc-400 mb-1 block">Industry</label>
+            <label className="text-xs text-slate-500 mb-1 block font-medium">Industry</label>
             <Input
               value={form.industry}
               onChange={(e) => setForm((f) => ({ ...f, industry: e.target.value }))}
@@ -138,7 +138,7 @@ export function NewLeadDialog({
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-xs text-zinc-400 mb-1 block">Website Quality</label>
+            <label className="text-xs text-slate-500 mb-1 block font-medium">Website Quality</label>
             <Select
               options={QUALITY_OPTIONS}
               value={form.websiteQuality}
@@ -146,7 +146,7 @@ export function NewLeadDialog({
             />
           </div>
           <div>
-            <label className="text-xs text-zinc-400 mb-1 block">Priority</label>
+            <label className="text-xs text-slate-500 mb-1 block font-medium">Priority</label>
             <Select
               options={PRIORITY_OPTIONS}
               value={form.priority}

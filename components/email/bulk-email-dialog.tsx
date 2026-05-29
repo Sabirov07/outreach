@@ -44,12 +44,12 @@ export function BulkEmailDialog({
 
       {!done ? (
         <div className="space-y-4">
-          <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-4">
-            <p className="text-sm text-zinc-300">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <p className="text-sm text-slate-600">
               This will AI-generate and send personalized cold emails to{" "}
-              <span className="text-white font-semibold">{leadIds.length} companies</span>.
+              <span className="text-slate-900 font-semibold">{leadIds.length} companies</span>.
             </p>
-            <ul className="mt-3 space-y-1 text-xs text-zinc-500">
+            <ul className="mt-3 space-y-1 text-xs text-slate-500">
               <li>• Emails generated individually via OpenAI</li>
               <li>• Sent sequentially (1/sec rate limit)</li>
               <li>• Only leads with email addresses will receive emails</li>
@@ -58,8 +58,8 @@ export function BulkEmailDialog({
           </div>
 
           {running && (
-            <div className="flex items-center gap-2 text-sm text-zinc-400">
-              <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
+            <div className="flex items-center gap-2 text-sm text-slate-500">
+              <Loader2 className="h-4 w-4 animate-spin text-emerald-500" />
               Sending emails... this may take a while
             </div>
           )}
@@ -71,7 +71,6 @@ export function BulkEmailDialog({
             <Button
               onClick={handleSend}
               disabled={running}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
             >
               {running ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -85,13 +84,13 @@ export function BulkEmailDialog({
       ) : (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-lg border border-green-900/60 bg-green-900/20 p-3 text-center">
-              <p className="text-2xl font-bold text-green-400">{succeeded}</p>
-              <p className="text-xs text-green-600">Sent</p>
+            <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-center">
+              <p className="text-2xl font-bold text-emerald-600">{succeeded}</p>
+              <p className="text-xs text-emerald-700/70">Sent</p>
             </div>
-            <div className="rounded-lg border border-red-900/60 bg-red-900/20 p-3 text-center">
-              <p className="text-2xl font-bold text-red-400">{failed}</p>
-              <p className="text-xs text-red-600">Failed</p>
+            <div className="rounded-xl border border-rose-100 bg-rose-50 p-3 text-center">
+              <p className="text-2xl font-bold text-rose-600">{failed}</p>
+              <p className="text-xs text-rose-700/70">Failed</p>
             </div>
           </div>
 
@@ -102,7 +101,7 @@ export function BulkEmailDialog({
                   key={r.leadId}
                   className={cn(
                     "flex items-center gap-2 rounded px-2 py-1 text-xs",
-                    r.success ? "text-green-400" : "text-red-400"
+                    r.success ? "text-emerald-600" : "text-rose-600"
                   )}
                 >
                   {r.success ? (
@@ -112,7 +111,7 @@ export function BulkEmailDialog({
                   )}
                   <span className="truncate">{r.leadId}</span>
                   {r.error && (
-                    <span className="text-zinc-600 ml-auto shrink-0">{r.error}</span>
+                    <span className="text-slate-400 ml-auto shrink-0">{r.error}</span>
                   )}
                 </div>
               ))}
