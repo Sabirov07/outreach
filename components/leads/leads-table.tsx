@@ -237,7 +237,7 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
   };
 
   return (
-    <div className={cn("flex h-full flex-col overflow-hidden px-6 pb-6", selectedLead && "mr-[500px]")}>
+    <div className={cn("flex h-full min-w-0 flex-col overflow-hidden px-6 pb-6", selectedLead && "mr-[500px]")}>
 
       {/* Tabs (segmented) */}
       <div className="flex items-center gap-1 py-3 shrink-0">
@@ -261,7 +261,7 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
       </div>
 
       {/* Card */}
-      <div className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
         {/* Toolbar */}
         <div className="flex items-center gap-2.5 px-4 h-16 border-b border-slate-100 shrink-0">
@@ -331,7 +331,7 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
         </div>
 
         {/* Table */}
-        <div className="flex-1 overflow-auto">
+        <div className="min-w-0 flex-1 overflow-auto">
           <table className="w-full text-sm border-collapse">
             <thead className="sticky top-0 z-10 bg-slate-50">
               <tr className="border-b border-slate-200">
