@@ -7,6 +7,7 @@ import { discoverLeads, saveDiscoveredLeads } from "@/app/actions/discovery";
 import {
   Search, Loader2, Globe, Phone, MapPin, Star, Plus,
   CheckCircle, WifiOff, Clock, Sparkles, Layers, MessageSquareOff,
+  Map, MessageCircle,
 } from "lucide-react";
 import { cn, getQualityColor, getQualityLabel } from "@/lib/utils";
 import { toast } from "sonner";
@@ -17,6 +18,7 @@ type DiscoveredLead = {
   website?: string;
   websiteQuality: string;
   phone?: string;
+  phoneIntl?: string;
   address?: string;
   rating?: number;
   reviewCount?: number;
@@ -24,6 +26,21 @@ type DiscoveredLead = {
 };
 
 type Strategy = "all" | "no_website" | "old_bad" | "new_business";
+
+/** Google Maps URL that opens the exact place (deep-links to the app on mobile). */
+function mapsUrl(lead: DiscoveredLead): string {
+  const query = encodeURIComponent(lead.name + (lead.address ? ` ${lead.address}` : ""));
+  return `https://www.google.com/maps/search/?api=1&query=${query}&query_place_id=${lead.placeId}`;
+}
+
+/** wa.me click-to-chat link. Prefers the international number so the country code is correct. */
+function whatsappUrl(lead: DiscoveredLead): string | null {
+  const raw = lead.phoneIntl || lead.phone;
+  if (!raw) return null;
+  const digits = raw.replace(/\D/g, "");
+  if (!digits) return null;
+  return `https://wa.me/${digits}`;
+}
 
 const STRATEGIES: {
   id: Strategy;
@@ -300,7 +317,18 @@ export function DiscoveryClient() {
                       <WifiOff className="h-3 w-3" /> No website
                     </span>
                   )}
-                  {lead.phone && <span className="flex items-center gap-1"><Phone className="h-3 w-3" />{lead.phone}</span>}
+                  {lead.phone && (
+                    whatsappUrl(lead) ? (
+                      <a href={whatsappUrl(lead)!} target="_blank" rel="noopener noreferrer"
+                        onClick={e => e.stopPropagation()}
+                        title="Chat on WhatsApp"
+                        className="flex items-center gap-1 text-green-600 hover:underline">
+                        <MessageCircle className="h-3 w-3 shrink-0" />{lead.phone}
+                      </a>
+                    ) : (
+                      <span className="flex items-center gap-1"><Phone className="h-3 w-3" />{lead.phone}</span>
+                    )
+                  )}
                   {lead.address && <span className="flex items-center gap-1 truncate max-w-[220px]"><MapPin className="h-3 w-3 shrink-0" />{lead.address.slice(0, 45)}</span>}
                   {lead.rating !== undefined && (
                     <span className="flex items-center gap-0.5 text-amber-500">
@@ -312,16 +340,33 @@ export function DiscoveryClient() {
                 </div>
               </div>
 
-              {saved.has(lead.placeId) ? (
-                <div className="flex items-center gap-1.5 text-xs text-emerald-600 shrink-0">
-                  <CheckCircle className="h-4 w-4" /> Saved
-                </div>
-              ) : (
-                <button onClick={() => handleSaveOne(lead)}
-                  className="shrink-0 flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-600 hover:border-slate-300 hover:bg-slate-50 transition-colors">
-                  <Plus className="h-3.5 w-3.5" /> Add
-                </button>
-              )}
+              <div className="flex items-center gap-2 shrink-0">
+                {whatsappUrl(lead) && (
+                  <a href={whatsappUrl(lead)!} target="_blank" rel="noopener noreferrer"
+                    onClick={e => e.stopPropagation()}
+                    title="Chat on WhatsApp"
+                    className="flex items-center gap-1 rounded-lg border border-green-200 bg-green-50 px-2.5 py-1.5 text-xs text-green-700 hover:border-green-300 hover:bg-green-100 transition-colors">
+                    <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+                  </a>
+                )}
+                <a href={mapsUrl(lead)} target="_blank" rel="noopener noreferrer"
+                  onClick={e => e.stopPropagation()}
+                  title="Open in Google Maps"
+                  className="flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-600 hover:border-slate-300 hover:bg-slate-50 transition-colors">
+                  <Map className="h-3.5 w-3.5" /> Maps
+                </a>
+
+                {saved.has(lead.placeId) ? (
+                  <div className="flex items-center gap-1.5 text-xs text-emerald-600">
+                    <CheckCircle className="h-4 w-4" /> Saved
+                  </div>
+                ) : (
+                  <button onClick={() => handleSaveOne(lead)}
+                    className="flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-600 hover:border-slate-300 hover:bg-slate-50 transition-colors">
+                    <Plus className="h-3.5 w-3.5" /> Add
+                  </button>
+                )}
+              </div>
             </div>
           ))}
         </div>
