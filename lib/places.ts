@@ -45,7 +45,7 @@ export async function searchPlaces(query: string): Promise<PlaceResult[]> {
   for (const place of searchData.places || []) {
     const country =
       (place.addressComponents as { types: string[]; longText: string }[] | undefined)
-        ?.find((c) => c.types.includes("country"))?.longText || "Polska";
+        ?.find((c) => c.types.includes("country"))?.longText || "Poland";
 
     places.push({
       placeId: place.id,
