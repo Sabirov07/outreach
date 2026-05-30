@@ -7,7 +7,7 @@ export function cn(...inputs: ClassValue[]) {
 
 export function formatDate(date: Date | string | null): string {
   if (!date) return "—";
-  return new Date(date).toLocaleDateString("pl-PL", {
+  return new Date(date).toLocaleDateString("en-US", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -33,11 +33,11 @@ export function getStatusColor(status: string): string {
 
 export function getStatusLabel(status: string): string {
   const map: Record<string, string> = {
-    NEW: "Nowy",
-    READY: "Gotowy",
-    CONTACTED: "Skontaktowany",
-    REPLIED: "Odpowiedział",
-    CLIENT: "Klient",
+    NEW: "New",
+    READY: "Ready",
+    CONTACTED: "Contacted",
+    REPLIED: "Replied",
+    CLIENT: "Client",
   };
   return map[status] || status;
 }
@@ -59,11 +59,11 @@ export function getQualityColor(quality: string): string {
 
 export function getQualityLabel(quality: string): string {
   const map: Record<string, string> = {
-    NO_WEBSITE: "Brak strony",
-    OLD: "Stara",
-    BAD: "Słaba",
-    GOOD: "Dobra",
-    UNKNOWN: "Nieznana",
+    NO_WEBSITE: "No website",
+    OLD: "Old",
+    BAD: "Bad",
+    GOOD: "Good",
+    UNKNOWN: "Unknown",
   };
   return map[quality] || quality;
 }

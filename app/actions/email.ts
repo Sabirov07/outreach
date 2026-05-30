@@ -98,7 +98,7 @@ export async function sendFollowUpEmail(leadId: string, followUpId: string) {
   if (!lead) throw new Error("Lead not found");
   if (!lead.email) throw new Error("Lead has no email address");
 
-  const originalSubject = lead.emails[0]?.subject || "Nasza oferta";
+  const originalSubject = lead.emails[0]?.subject || "Our offer";
   const followUpCount = (
     await prisma.followUp.count({
       where: { leadId, sentAt: { not: null } },

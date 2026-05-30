@@ -55,7 +55,7 @@ export function NewLeadDialog({
     website: "",
     email: "",
     phone: "",
-    country: "Polska",
+    country: "Poland",
     industry: "",
     websiteQuality: "UNKNOWN",
     priority: "MEDIUM",
@@ -78,7 +78,7 @@ export function NewLeadDialog({
         priority: form.priority as "HIGH" | "MEDIUM" | "LOW",
       });
       onCreate({ ...lead, emails: [], followUps: [] } as Lead);
-      setForm({ companyName: "", website: "", email: "", phone: "", country: "Polska", industry: "", websiteQuality: "UNKNOWN", priority: "MEDIUM" });
+      setForm({ companyName: "", website: "", email: "", phone: "", country: "Poland", industry: "", websiteQuality: "UNKNOWN", priority: "MEDIUM" });
       toast.success("Lead created");
     } catch (err) {
       toast.error("Failed to create lead");
@@ -97,7 +97,7 @@ export function NewLeadDialog({
             autoFocus
             value={form.companyName}
             onChange={(e) => setForm((f) => ({ ...f, companyName: e.target.value }))}
-            placeholder="Firma XYZ"
+            placeholder="Company XYZ"
           />
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -115,7 +115,7 @@ export function NewLeadDialog({
               type="email"
               value={form.email}
               onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-              placeholder="contact@firma.pl"
+              placeholder="contact@company.com"
             />
           </div>
         </div>
@@ -132,7 +132,7 @@ export function NewLeadDialog({
             <Input
               value={form.industry}
               onChange={(e) => setForm((f) => ({ ...f, industry: e.target.value }))}
-              placeholder="Restauracja, Budownictwo..."
+              placeholder="Restaurant, Construction..."
             />
           </div>
         </div>

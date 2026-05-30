@@ -46,48 +46,48 @@ export async function seedDefaultTemplates() {
   await prisma.template.createMany({
     data: [
       {
-        name: "Brak strony (PL)",
-        language: "pl",
+        name: "No website (EN)",
+        language: "en",
         type: "outreach",
-        subject: "Profesjonalna strona dla [Nazwa firmy]",
-        body: `Dzień dobry,
+        subject: "Professional website for [Company Name]",
+        body: `Hello,
 
-Zauważyłem, że [Nazwa firmy] nie posiada strony internetowej. W dzisiejszych czasach to spora strata potencjalnych klientów.
+I noticed that [Company Name] doesn't have a website. These days, that means missing out on a lot of potential customers.
 
-Tworzymy nowoczesne strony internetowe dopasowane do potrzeb małych i średnich firm. Efekty możecie zobaczyć tutaj: https://yourwebpage.eu/
+We build modern websites tailored to the needs of small and medium businesses. You can see our work here: https://yourwebpage.eu/
 
-Czy możemy porozmawiać o tym, jak możemy pomóc?
+Could we talk about how we can help?
 
-Z poważaniem,
-Zespół YOURWEBPAGE.EU`,
+Best regards,
+YOURWEBPAGE.EU Team`,
       },
       {
-        name: "Stara strona (PL)",
-        language: "pl",
+        name: "Old website (EN)",
+        language: "en",
         type: "outreach",
-        subject: "Modernizacja strony [Nazwa firmy]",
-        body: `Dzień dobry,
+        subject: "Modernizing the website for [Company Name]",
+        body: `Hello,
 
-Odwiedziłem stronę [Nazwa firmy] i zauważyłem, że wymaga ona odświeżenia. Nowoczesna strona to dziś konieczność — wpływa na zaufanie klientów i pozycję w Google.
+I visited the [Company Name] website and noticed it could use a refresh. A modern website is a must today — it affects customer trust and your ranking on Google.
 
-Specjalizujemy się w redesignach, które realnie zwiększają konwersję. Portfolio: https://yourwebpage.eu/
+We specialize in redesigns that genuinely boost conversion. Portfolio: https://yourwebpage.eu/
 
-Czy mają Państwo chwilę na krótką rozmowę?
+Would you have a moment for a quick chat?
 
-Z poważaniem,
-Zespół YOURWEBPAGE.EU`,
+Best regards,
+YOURWEBPAGE.EU Team`,
       },
       {
-        name: "Follow-up 1 (PL)",
-        language: "pl",
+        name: "Follow-up 1 (EN)",
+        language: "en",
         type: "followup",
-        subject: "Re: Nasza oferta",
-        body: `Dzień dobry,
+        subject: "Re: Our offer",
+        body: `Hello,
 
-Chciałem upewnić się, że moja poprzednia wiadomość dotarła. Czy mają Państwo chwilę, żeby omówić, jak moglibyśmy pomóc z Państwa stroną internetową?
+I wanted to make sure my previous message reached you. Would you have a moment to discuss how we could help with your website?
 
-Z poważaniem,
-Zespół YOURWEBPAGE.EU`,
+Best regards,
+YOURWEBPAGE.EU Team`,
       },
       {
         name: "Outreach (EN)",

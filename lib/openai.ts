@@ -20,34 +20,34 @@ export async function generateColdEmail(params: GenerateEmailParams): Promise<{
 
   const websiteContext =
     websiteQuality === "NO_WEBSITE"
-      ? "firma nie posiada strony internetowej"
+      ? "the company doesn't have a website"
       : websiteQuality === "OLD"
-      ? "firma posiada starą, przestarzałą stronę internetową"
+      ? "the company has an old, outdated website"
       : websiteQuality === "BAD"
-      ? "firma posiada słabą stronę internetową, która wymaga modernizacji"
-      : "firma posiada stronę internetową";
+      ? "the company has a poor website that needs modernizing"
+      : "the company has a website";
 
-  const prompt = `Napisz krótki, profesjonalny i przekonujący cold email po polsku do firmy "${companyName}".
+  const prompt = `Write a short, professional and compelling cold email in English to the company "${companyName}".
 
-Kontekst:
-- Branża: ${industry || "nieokreślona"}
-- Kraj: ${country || "Polska"}
-- Sytuacja strony: ${websiteContext}
-${website ? `- Obecna strona: ${website}` : ""}
+Context:
+- Industry: ${industry || "unspecified"}
+- Country: ${country || "Poland"}
+- Website situation: ${websiteContext}
+${website ? `- Current website: ${website}` : ""}
 
-Zasady emaila:
-1. Krótki (max 5-6 zdań w treści)
-2. Profesjonalny ton, ale ludzki
-3. Wspomnij konkretnie o ich sytuacji ze stroną
-4. Mocne wezwanie do działania (CTA)
-5. Zaproś do sprawdzenia portfolio na https://yourwebpage.eu/
-6. Nie używaj szablonowych fraz jak "Mam nadzieję, że ten email zastaje Cię w dobrym nastroju"
-7. Podpisz jako "Zespół YOURWEBPAGE.EU"
+Email rules:
+1. Short (max 5-6 sentences in the body)
+2. Professional tone, but human
+3. Mention their specific website situation
+4. Strong call to action (CTA)
+5. Invite them to check the portfolio at https://yourwebpage.eu/
+6. Don't use templated phrases like "I hope this email finds you well"
+7. Sign as "YOURWEBPAGE.EU Team"
 
-Odpowiedz w formacie JSON:
+Respond in JSON format:
 {
-  "subject": "temat emaila",
-  "body": "treść emaila"
+  "subject": "email subject",
+  "body": "email body"
 }`;
 
   const response = await openai.chat.completions.create({
@@ -70,22 +70,22 @@ export async function generateFollowUpEmail(params: {
 }): Promise<{ subject: string; body: string }> {
   const { companyName, followUpNumber, originalSubject } = params;
 
-  const prompt = `Napisz krótki follow-up email po polsku do firmy "${companyName}".
+  const prompt = `Write a short follow-up email in English to the company "${companyName}".
 
-To jest follow-up numer ${followUpNumber} (po ${followUpNumber === 1 ? "3" : "7"} dniach bez odpowiedzi).
-Oryginalny temat: ${originalSubject}
+This is follow-up number ${followUpNumber} (after ${followUpNumber === 1 ? "3" : "7"} days without a reply).
+Original subject: ${originalSubject}
 
-Zasady:
-1. Bardzo krótki (2-3 zdania)
-2. Przyjazny, nie nachalny
-3. Nawiąż do poprzedniej wiadomości
-4. Jeden CTA
-5. Podpisz jako "Zespół YOURWEBPAGE.EU"
+Rules:
+1. Very short (2-3 sentences)
+2. Friendly, not pushy
+3. Reference the previous message
+4. One CTA
+5. Sign as "YOURWEBPAGE.EU Team"
 
-Format JSON:
+JSON format:
 {
   "subject": "Re: ${originalSubject}",
-  "body": "treść"
+  "body": "body"
 }`;
 
   const response = await openai.chat.completions.create({

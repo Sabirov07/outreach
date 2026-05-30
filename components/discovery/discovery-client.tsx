@@ -72,14 +72,14 @@ const QUALITY_ORDER: Record<string, number> = {
 };
 
 const QUICK_QUERIES = [
-  "restauracja warszawa",
-  "dentysta kraków",
-  "firma budowlana poznań",
-  "fryzjer wrocław",
-  "mechanik gdańsk",
-  "hotel łódź",
-  "kancelaria prawna warszawa",
-  "sklep meblowy katowice",
+  "restaurant warsaw",
+  "dentist krakow",
+  "construction company poznan",
+  "hairdresser wroclaw",
+  "mechanic gdansk",
+  "hotel lodz",
+  "law firm warsaw",
+  "furniture store katowice",
 ];
 
 export function DiscoveryClient() {
@@ -165,7 +165,7 @@ export function DiscoveryClient() {
               value={query}
               onChange={e => setQuery(e.target.value)}
               onKeyDown={e => e.key === "Enter" && handleSearch()}
-              placeholder="restauracja warszawa, dentysta kraków, firma budowlana…"
+              placeholder="restaurant warsaw, dentist krakow, construction company…"
               className="pl-10 h-10 text-sm"
               autoFocus
             />
