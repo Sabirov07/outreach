@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { discoverLeads, saveDiscoveredLeads } from "@/app/actions/discovery";
+import { discoverLeads, saveDiscoveredLeads, getDiscoveryUsage } from "@/app/actions/discovery";
+import type { PlacesUsage } from "@/lib/usage";
 import {
   Search, Loader2, Globe, Phone, MapPin, Star, Plus,
   CheckCircle, WifiOff, Clock, Sparkles, Layers, MessageSquareOff,
-  Map, MessageCircle,
+  Map, MessageCircle, Gauge, AlertTriangle, Briefcase,
 } from "lucide-react";
 import { cn, getQualityColor, getQualityLabel } from "@/lib/utils";
 import { toast } from "sonner";
@@ -23,6 +24,7 @@ type DiscoveredLead = {
   rating?: number;
   reviewCount?: number;
   country?: string;
+  industry?: string;
 };
 
 type Strategy = "all" | "no_website" | "old_bad" | "new_business";
@@ -106,19 +108,42 @@ export function DiscoveryClient() {
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [savingAll, setSavingAll] = useState(false);
   const [strategy, setStrategy] = useState<Strategy>("no_website");
+  const [usage, setUsage] = useState<PlacesUsage | null>(null);
+
+  // Load this month's API usage on mount so the quota meter is accurate.
+  useEffect(() => {
+    getDiscoveryUsage().then(setUsage).catch(() => {});
+  }, []);
+
+  const notifyUsage = (u: PlacesUsage) => {
+    if (u.level === "overage") {
+      toast.warning(
+        `Free quota used up — now paying. ${u.remainingTotal} searches left (~$${u.costSoFar.toFixed(2)} spent this month).`
+      );
+    } else if (u.level === "warn") {
+      toast.warning(`${u.remainingFree} free searches left this month.`);
+    }
+  };
 
   const handleSearch = async (q?: string) => {
     const sq = q || query;
     if (!sq.trim()) return;
+    // Hard stop before spending past the free tier + $5 overage.
+    if (usage && usage.level === "blocked") {
+      toast.error(`Monthly search budget reached (${usage.hardCap}). Resets on the 1st.`);
+      return;
+    }
     setLoading(true);
     setResults([]);
     setSaved(new Set());
     try {
-      const leads = await discoverLeads(sq);
+      const { results: leads, usage: updated } = await discoverLeads(sq);
       const sorted = [...leads].sort(
         (a, b) => (QUALITY_ORDER[a.websiteQuality] ?? 99) - (QUALITY_ORDER[b.websiteQuality] ?? 99)
       );
       setResults(sorted);
+      setUsage(updated);
+      notifyUsage(updated);
       if (!leads.length) toast.info("No results found");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Discovery failed");
@@ -187,11 +212,14 @@ export function DiscoveryClient() {
               autoFocus
             />
           </div>
-          <Button onClick={() => handleSearch()} disabled={loading || !query.trim()}
+          <Button onClick={() => handleSearch()} disabled={loading || !query.trim() || usage?.level === "blocked"}
             className="h-10 px-6 font-semibold text-sm shrink-0">
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Search"}
           </Button>
         </div>
+
+        {/* API quota meter */}
+        {usage && <UsageMeter usage={usage} />}
 
         {/* Quick queries */}
         <div className="flex flex-wrap gap-1.5">
@@ -297,6 +325,12 @@ export function DiscoveryClient() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <p className="text-sm font-medium text-slate-800">{lead.name}</p>
+                  {lead.industry && (
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">
+                      <Briefcase className="h-2.5 w-2.5" />
+                      {lead.industry}
+                    </span>
+                  )}
                   {lead.reviewCount !== undefined && lead.reviewCount < 20 && (
                     <span className="inline-flex items-center gap-0.5 rounded-full bg-violet-50 border border-violet-100 px-1.5 py-0.5 text-[10px] text-violet-700">
                       <MessageSquareOff className="h-2.5 w-2.5" />
@@ -370,6 +404,42 @@ export function DiscoveryClient() {
             </div>
           ))}
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Monthly Google Places search quota meter: free tier + $5 overage budget. */
+function UsageMeter({ usage }: { usage: PlacesUsage }) {
+  const pct = Math.min(100, Math.round((usage.used / usage.hardCap) * 100));
+  const freePct = Math.round((usage.freeCap / usage.hardCap) * 100);
+
+  const tone =
+    usage.level === "blocked"
+      ? { bar: "bg-rose-500", text: "text-rose-700", icon: <AlertTriangle className="h-3.5 w-3.5" /> }
+      : usage.level === "overage"
+      ? { bar: "bg-amber-500", text: "text-amber-700", icon: <AlertTriangle className="h-3.5 w-3.5" /> }
+      : usage.level === "warn"
+      ? { bar: "bg-amber-400", text: "text-amber-600", icon: <Gauge className="h-3.5 w-3.5" /> }
+      : { bar: "bg-emerald-500", text: "text-slate-500", icon: <Gauge className="h-3.5 w-3.5" /> };
+
+  const message =
+    usage.level === "blocked"
+      ? `Budget reached — ${usage.hardCap} searches used. Resets on the 1st.`
+      : usage.level === "overage"
+      ? `Free quota used — paying now (~$${usage.costSoFar.toFixed(2)}). ${usage.remainingTotal} left before the $5 cap.`
+      : `${usage.remainingFree} of ${usage.freeCap} free searches left this month.`;
+
+  return (
+    <div className="rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2">
+      <div className={cn("flex items-center justify-between text-[11px] font-medium mb-1.5", tone.text)}>
+        <span className="flex items-center gap-1.5">{tone.icon}{message}</span>
+        <span className="text-slate-400 tabular-nums">{usage.used} / {usage.hardCap}</span>
+      </div>
+      <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+        <div className={cn("h-full transition-all", tone.bar)} style={{ width: `${pct}%` }} />
+        {/* Marker showing where the free tier ends and the $5 paid zone begins. */}
+        <div className="absolute top-0 h-full w-px bg-slate-400/70" style={{ left: `${freePct}%` }} title="Free tier limit" />
       </div>
     </div>
   );

@@ -59,6 +59,7 @@ export async function searchPlaces(query: string): Promise<PlaceResult[]> {
       rating: place.rating,
       reviewCount: place.userRatingCount,
       country,
+      industry: place.primaryTypeDisplayName?.text,
     });
   }
 
