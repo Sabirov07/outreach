@@ -66,3 +66,17 @@ model ApiUsage {
   searchCount Int      @default(0)
   updatedAt   DateTime @updatedAt
 }
+
+/**
+ * Caches the result of a billable Places Text Search so re-running the same
+ * query (within SEARCH_CACHE_TTL_DAYS) costs zero Google tokens. Keyed by the
+ * normalized query string.
+ */
+model SearchCache {
+  id        String   @id @default(cuid())
+  query     String   @unique // normalized: lowercased, trimmed, single-spaced
+  results   Json // PlaceResult[] including detected websiteQuality
+  hits      Int      @default(0) // how many times this cache row was reused
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
