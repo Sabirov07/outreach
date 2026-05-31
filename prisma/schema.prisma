@@ -59,3 +59,10 @@ model Template {
   type      String   @default("outreach")
   createdAt DateTime @default(now())
 }
+
+model ApiUsage {
+  id          String   @id @default(cuid())
+  month       String   @unique // "YYYY-MM" (UTC) — one row per calendar month
+  searchCount Int      @default(0)
+  updatedAt   DateTime @updatedAt
+}

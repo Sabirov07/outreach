@@ -8,6 +8,7 @@ export interface PlaceResult {
   reviewCount?: number;
   country?: string;
   phoneIntl?: string;
+  industry?: string;
 }
 
 export async function searchPlaces(query: string): Promise<PlaceResult[]> {
@@ -23,7 +24,7 @@ export async function searchPlaces(query: string): Promise<PlaceResult[]> {
         "Content-Type": "application/json",
         "X-Goog-Api-Key": apiKey,
         "X-Goog-FieldMask":
-          "places.id,places.displayName,places.websiteUri,places.nationalPhoneNumber,places.internationalPhoneNumber,places.formattedAddress,places.rating,places.userRatingCount,places.addressComponents",
+          "places.id,places.displayName,places.websiteUri,places.nationalPhoneNumber,places.internationalPhoneNumber,places.formattedAddress,places.rating,places.userRatingCount,places.addressComponents,places.primaryTypeDisplayName",
       },
       body: JSON.stringify({
         textQuery: query,
