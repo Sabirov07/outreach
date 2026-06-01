@@ -81,8 +81,8 @@ export async function searchPlaces(
 
   for (const place of searchData.places || []) {
     const country =
-      (place.addressComponents as { types: string[]; longText: string }[] | undefined)
-        ?.find((c) => c.types.includes("country"))?.longText || "Poland";
+      (place.addressComponents as { types?: string[]; longText?: string }[] | undefined)
+        ?.find((c) => c.types?.includes("country"))?.longText || "Poland";
 
     places.push({
       placeId: place.id,
