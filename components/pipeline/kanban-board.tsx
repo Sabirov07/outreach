@@ -178,7 +178,7 @@ export function KanbanBoard({ initialLeads }: { initialLeads: Lead[] }) {
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex h-full gap-3 overflow-x-auto p-4">
+      <div className="flex h-full gap-3 overflow-hidden p-4">
         {COLUMNS.map((col) => {
           const colLeads = getColumnLeads(col.id);
           return (
@@ -186,7 +186,7 @@ export function KanbanBoard({ initialLeads }: { initialLeads: Lead[] }) {
               key={col.id}
               id={col.id}
               className={cn(
-                "flex w-72 shrink-0 flex-col rounded-xl border-t-2 bg-slate-100/70",
+                "flex flex-1 min-w-0 flex-col rounded-xl border-t-2 bg-slate-100/70",
                 col.color
               )}
             >
