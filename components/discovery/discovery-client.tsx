@@ -161,7 +161,9 @@ export function DiscoveryClient() {
   const visibleResults = useMemo(() => {
     switch (strategy) {
       case "no_website":
-        return results.filter(r => r.websiteQuality === "NO_WEBSITE");
+        return results
+          .filter(r => r.websiteQuality === "NO_WEBSITE")
+          .sort((a, b) => (b.noWebsiteScore ?? 0) - (a.noWebsiteScore ?? 0));
       case "old_bad":
         return results.filter(r => r.websiteQuality === "OLD" || r.websiteQuality === "BAD");
       case "new_business":
