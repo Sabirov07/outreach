@@ -1,6 +1,11 @@
 "use server";
 
-import { searchPlaces, detectWebsiteQuality } from "@/lib/places";
+import {
+  searchPlaces,
+  detectWebsiteQuality,
+  scoreNoWebsiteLead,
+  type PlaceResult,
+} from "@/lib/places";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import {
@@ -11,8 +16,42 @@ import {
   type PlacesUsage,
 } from "@/lib/usage";
 
+/** Reuse a cached search for this long before paying Google again. */
+const SEARCH_CACHE_TTL_DAYS = 30;
+
+export type DiscoveredResult = PlaceResult & {
+  websiteQuality: string;
+  /** Outreach fit for no-website leads (higher = hotter); 0 when it has a site. */
+  noWebsiteScore: number;
+};
+
+/** Normalize a query so "Restaurant  Warsaw" and "restaurant warsaw" share a cache row. */
+function normalizeQuery(query: string): string {
+  return query.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
 export async function discoverLeads(query: string) {
-  // Block before spending if we've hit the free tier + $5 overage budget.
+  const key = normalizeQuery(query);
+  if (!key) return { results: [] as DiscoveredResult[], usage: await getPlacesUsage(), cached: false };
+
+  // 1. Serve from cache when fresh — this costs ZERO Google tokens.
+  const cached = await prisma.searchCache.findUnique({ where: { query: key } });
+  if (cached) {
+    const ageDays = (Date.now() - cached.createdAt.getTime()) / (1000 * 60 * 60 * 24);
+    if (ageDays < SEARCH_CACHE_TTL_DAYS) {
+      await prisma.searchCache.update({
+        where: { query: key },
+        data: { hits: { increment: 1 } },
+      });
+      return {
+        results: rankResults(cached.results as unknown as DiscoveredResult[]),
+        usage: await getPlacesUsage(),
+        cached: true,
+      };
+    }
+  }
+
+  // 2. Cache miss → we're about to spend. Block if we've hit the budget cap.
   const usage = await getPlacesUsage();
   if (usage.used >= PLACES_HARD_CAP) {
     throw new Error(
@@ -27,18 +66,42 @@ export async function discoverLeads(query: string) {
 
   const fallbackIndustry = deriveIndustry(query);
 
-  const results = await Promise.all(
+  // Probe website quality only for places that HAVE a site — no-website leads
+  // are classified instantly with no outbound request.
+  const results: DiscoveredResult[] = await Promise.all(
     places.map(async (place) => {
-      const quality = await detectWebsiteQuality(place.website);
+      const quality = place.website
+        ? await detectWebsiteQuality(place.website)
+        : "NO_WEBSITE";
+      const enriched = { ...place, industry: place.industry || fallbackIndustry };
       return {
-        ...place,
-        industry: place.industry || fallbackIndustry,
+        ...enriched,
         websiteQuality: quality,
+        noWebsiteScore: place.website ? 0 : scoreNoWebsiteLead(enriched),
       };
     })
   );
 
-  return { results, usage: updatedUsage };
+  // 3. Persist the result so re-running this query is free for the next 30 days.
+  await prisma.searchCache.upsert({
+    where: { query: key },
+    create: { query: key, results: results as unknown as object },
+    update: { results: results as unknown as object, createdAt: new Date() },
+  });
+
+  return { results: rankResults(results), usage: updatedUsage, cached: false };
+}
+
+/** No-website leads first (best fit on top), then the rest by website quality. */
+function rankResults(results: DiscoveredResult[]): DiscoveredResult[] {
+  return [...results].sort((a, b) => {
+    const aNo = a.websiteQuality === "NO_WEBSITE";
+    const bNo = b.websiteQuality === "NO_WEBSITE";
+    if (aNo && bNo) return (b.noWebsiteScore ?? 0) - (a.noWebsiteScore ?? 0);
+    if (aNo) return -1;
+    if (bNo) return 1;
+    return 0;
+  });
 }
 
 /** Read this month's Places usage (for displaying the quota meter). */

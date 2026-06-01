@@ -25,6 +25,8 @@ type DiscoveredLead = {
   reviewCount?: number;
   country?: string;
   industry?: string;
+  noWebsiteScore?: number;
+  businessStatus?: string;
 };
 
 type Strategy = "all" | "no_website" | "old_bad" | "new_business";
@@ -137,13 +139,17 @@ export function DiscoveryClient() {
     setResults([]);
     setSaved(new Set());
     try {
-      const { results: leads, usage: updated } = await discoverLeads(sq);
+      const { results: leads, usage: updated, cached } = await discoverLeads(sq);
       const sorted = [...leads].sort(
         (a, b) => (QUALITY_ORDER[a.websiteQuality] ?? 99) - (QUALITY_ORDER[b.websiteQuality] ?? 99)
       );
       setResults(sorted);
       setUsage(updated);
-      notifyUsage(updated);
+      if (cached) {
+        toast.success("Loaded from cache — no API token used", { icon: "💾" });
+      } else {
+        notifyUsage(updated);
+      }
       if (!leads.length) toast.info("No results found");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Discovery failed");
