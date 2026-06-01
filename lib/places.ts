@@ -9,9 +9,42 @@ export interface PlaceResult {
   country?: string;
   phoneIntl?: string;
   industry?: string;
+  /** Google business status, e.g. "OPERATIONAL" / "CLOSED_TEMPORARILY". */
+  businessStatus?: string;
 }
 
-export async function searchPlaces(query: string): Promise<PlaceResult[]> {
+export interface SearchOptions {
+  /**
+   * Keep only businesses with no website. Google has no server-side filter for
+   * this, so we pull the page (1 billable request either way) and drop the rest
+   * here — but it lets us skip the website-quality HTTP probes downstream.
+   */
+  noWebsiteOnly?: boolean;
+}
+
+/**
+ * Scores how good a no-website business is as an outreach lead (higher = hotter).
+ * We sell websites, so the ideal lead is a real, operational, well-reviewed
+ * business we can actually reach — they have budget and a clear gap to fill.
+ */
+export function scoreNoWebsiteLead(p: PlaceResult): number {
+  let score = 0;
+  // Reachable to pitch (call / WhatsApp) — without this the lead is near useless.
+  if (p.phone || p.phoneIntl) score += 40;
+  // Reviews prove it's a real, active business and not a dead/ghost listing.
+  const reviews = p.reviewCount ?? 0;
+  score += Math.min(25, Math.round(Math.log10(reviews + 1) * 18)); // 0→0, ~10→18, ~100→cap 25
+  // A well-run business is likelier to invest in a proper site.
+  if (p.rating) score += Math.round((p.rating / 5) * 20);
+  // Prefer operational businesses; unknown status is treated as open.
+  if (!p.businessStatus || p.businessStatus === "OPERATIONAL") score += 15;
+  return score;
+}
+
+export async function searchPlaces(
+  query: string,
+  options: SearchOptions = {}
+): Promise<PlaceResult[]> {
   const apiKey = process.env.GOOGLE_PLACES_API_KEY;
   if (!apiKey) throw new Error("GOOGLE_PLACES_API_KEY not set");
 
@@ -23,8 +56,10 @@ export async function searchPlaces(query: string): Promise<PlaceResult[]> {
       headers: {
         "Content-Type": "application/json",
         "X-Goog-Api-Key": apiKey,
+        // businessStatus is a Pro-tier field — we already pay Enterprise (website,
+        // phone, rating), so it adds no cost but lets us drop closed listings.
         "X-Goog-FieldMask":
-          "places.id,places.displayName,places.websiteUri,places.nationalPhoneNumber,places.internationalPhoneNumber,places.formattedAddress,places.rating,places.userRatingCount,places.addressComponents,places.primaryTypeDisplayName",
+          "places.id,places.displayName,places.websiteUri,places.nationalPhoneNumber,places.internationalPhoneNumber,places.formattedAddress,places.rating,places.userRatingCount,places.addressComponents,places.primaryTypeDisplayName,places.businessStatus",
       },
       body: JSON.stringify({
         textQuery: query,
@@ -60,7 +95,14 @@ export async function searchPlaces(query: string): Promise<PlaceResult[]> {
       reviewCount: place.userRatingCount,
       country,
       industry: place.primaryTypeDisplayName?.text,
+      businessStatus: place.businessStatus,
     });
+  }
+
+  if (options.noWebsiteOnly) {
+    return places
+      .filter((p) => !p.website)
+      .sort((a, b) => scoreNoWebsiteLead(b) - scoreNoWebsiteLead(a));
   }
 
   return places;
