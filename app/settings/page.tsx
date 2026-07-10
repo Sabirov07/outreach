@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/layout/page-header";
-import { Database, Cloud, Sparkles, Mail, MapPin, Keyboard } from "lucide-react";
+import { Database, Cloud, Sparkles, Mail, MapPin, Keyboard, Shield } from "lucide-react";
 
 const API_KEYS = [
   { key: "DATABASE_URL", label: "Database", desc: "PostgreSQL connection", icon: Database },
@@ -7,6 +7,9 @@ const API_KEYS = [
   { key: "OPENAI_API_KEY", label: "OpenAI", desc: "Email generation", icon: Sparkles },
   { key: "RESEND_API_KEY", label: "Resend", desc: "Email delivery", icon: Mail },
   { key: "GOOGLE_PLACES", label: "Google Places", desc: "Company discovery", icon: MapPin },
+  { key: "OUTREACH_AUTH_LOGIN", label: "App login", desc: "Production sign-in login", icon: Shield },
+  { key: "OUTREACH_AUTH_PASSWORD", label: "App password", desc: "Production sign-in password", icon: Shield },
+  { key: "OUTREACH_AUTH_SECRET", label: "Session secret", desc: "Optional cookie signing secret", icon: Shield },
 ];
 
 const SHORTCUTS = [

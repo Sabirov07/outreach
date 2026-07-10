@@ -9,9 +9,11 @@ import {
   FileText,
   Settings,
   HelpCircle,
+  LogOut,
   Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { logoutAction } from "@/app/login/actions";
 
 const sections = [
   {
@@ -37,6 +39,10 @@ const bottomNav = [
 
 export function Sidebar() {
   const pathname = usePathname();
+
+  if (pathname.startsWith("/login")) {
+    return null;
+  }
 
   const NavLink = ({ href, label, icon: Icon, noActive }: { href: string; label: string; icon: typeof Zap; noActive?: boolean }) => {
     const active = !noActive && (pathname === href || pathname.startsWith(href + "/"));
@@ -94,12 +100,21 @@ export function Sidebar() {
       {/* User profile */}
       <div className="flex items-center gap-3 border-t border-white/5 px-4 py-3">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-sm font-semibold text-white">
-          A
+          S
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-zinc-200">Aziz</p>
-          <p className="truncate text-[11px] text-zinc-500">azizkieogo@gmail.com</p>
+          <p className="truncate text-sm font-medium text-zinc-200">Shax</p>
+          <p className="truncate text-[11px] text-zinc-500">dev.sabirov@gmail.com</p>
         </div>
+        <form action={logoutAction}>
+          <button
+            type="submit"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-white/5 hover:text-zinc-200"
+            title="Sign out"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
+        </form>
       </div>
     </aside>
   );
