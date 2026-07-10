@@ -22,6 +22,7 @@ import { updateLeadStatus } from "@/app/actions/leads";
 import { cn, getStatusColor, getStatusLabel, getQualityLabel, getQualityColor, formatDate } from "@/lib/utils";
 import { Globe, Mail, Clock } from "lucide-react";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/client-errors";
 
 type Lead = {
   id: string;
@@ -142,8 +143,8 @@ export function KanbanBoard({ initialLeads }: { initialLeads: Lead[] }) {
       try {
         await updateLeadStatus(leadId, targetColumn.id as Lead["status"] as Parameters<typeof updateLeadStatus>[1]);
         toast.success(`${lead.companyName} → ${getStatusLabel(targetColumn.id)}`);
-      } catch {
-        toast.error("Failed to update status");
+      } catch (err) {
+        toast.error(getErrorMessage(err, "Failed to update status"));
         setLeads(initialLeads);
       }
       return;
@@ -165,8 +166,8 @@ export function KanbanBoard({ initialLeads }: { initialLeads: Lead[] }) {
     try {
       await updateLeadStatus(leadId, overLead.status as Lead["status"] as Parameters<typeof updateLeadStatus>[1]);
       toast.success(`${lead.companyName} → ${getStatusLabel(overLead.status)}`);
-    } catch {
-      toast.error("Failed to update status");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to update status"));
       setLeads(initialLeads);
     }
   };

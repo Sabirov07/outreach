@@ -9,6 +9,7 @@ import {
   FileText,
   Settings,
   HelpCircle,
+  LogIn,
   LogOut,
   Zap,
 } from "lucide-react";
@@ -34,10 +35,10 @@ const sections = [
 
 const bottomNav = [
   { href: "/settings", label: "Settings", icon: Settings },
-  { href: "/settings", label: "Help & Support", icon: HelpCircle, noActive: true },
+  { href: "/help", label: "Help & Support", icon: HelpCircle },
 ];
 
-export function Sidebar() {
+export function Sidebar({ isAuthenticated }: { isAuthenticated: boolean }) {
   const pathname = usePathname();
 
   if (pathname.startsWith("/login")) {
@@ -100,21 +101,35 @@ export function Sidebar() {
       {/* User profile */}
       <div className="flex items-center gap-3 border-t border-white/5 px-4 py-3">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-sm font-semibold text-white">
-          S
+          {isAuthenticated ? "S" : "G"}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-zinc-200">Shax</p>
-          <p className="truncate text-[11px] text-zinc-500">dev.sabirov@gmail.com</p>
+          <p className="truncate text-sm font-medium text-zinc-200">
+            {isAuthenticated ? "Shax" : "Guest"}
+          </p>
+          <p className="truncate text-[11px] text-zinc-500">
+            {isAuthenticated ? "dev.sabirov@gmail.com" : "Read-only access"}
+          </p>
         </div>
-        <form action={logoutAction}>
-          <button
-            type="submit"
+        {isAuthenticated ? (
+          <form action={logoutAction}>
+            <button
+              type="submit"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-white/5 hover:text-zinc-200"
+              title="Sign out"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </form>
+        ) : (
+          <Link
+            href="/login"
             className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-white/5 hover:text-zinc-200"
-            title="Sign out"
+            title="Sign in"
           >
-            <LogOut className="h-4 w-4" />
-          </button>
-        </form>
+            <LogIn className="h-4 w-4" />
+          </Link>
+        )}
       </div>
     </aside>
   );

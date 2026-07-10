@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { DEFAULT_SEARCH_COUNTRY } from "@/lib/search-defaults";
 
 export const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -31,7 +32,7 @@ export async function generateColdEmail(params: GenerateEmailParams): Promise<{
 
 Context:
 - Industry: ${industry || "unspecified"}
-- Country: ${country || "Poland"}
+- Country: ${country || DEFAULT_SEARCH_COUNTRY}
 - Website situation: ${websiteContext}
 ${website ? `- Current website: ${website}` : ""}
 
@@ -40,9 +41,9 @@ Email rules:
 2. Professional tone, but human
 3. Mention their specific website situation
 4. Strong call to action (CTA)
-5. Invite them to check the portfolio at https://yourwebpage.eu/
+5. Invite them to check the portfolio at https://preiumly.com/
 6. Don't use templated phrases like "I hope this email finds you well"
-7. Sign as "YOURWEBPAGE.EU Team"
+7. Sign as "PREIUMLY.COM Team"
 
 Respond in JSON format:
 {
@@ -80,7 +81,7 @@ Rules:
 2. Friendly, not pushy
 3. Reference the previous message
 4. One CTA
-5. Sign as "YOURWEBPAGE.EU Team"
+5. Sign as "PREIUMLY.COM Team"
 
 JSON format:
 {

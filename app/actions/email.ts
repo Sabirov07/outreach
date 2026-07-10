@@ -5,8 +5,11 @@ import { generateColdEmail, generateFollowUpEmail } from "@/lib/openai";
 import { sendEmail } from "@/lib/resend";
 import { revalidatePath } from "next/cache";
 import { sleep } from "@/lib/utils";
+import { requireAuthenticated } from "@/lib/auth-server";
 
 export async function generateEmail(leadId: string) {
+  await requireAuthenticated();
+
   const lead = await prisma.lead.findUnique({ where: { id: leadId } });
   if (!lead) throw new Error("Lead not found");
 
@@ -26,6 +29,8 @@ export async function sendLeadEmail(
   subject: string,
   body: string
 ) {
+  await requireAuthenticated();
+
   const lead = await prisma.lead.findUnique({ where: { id: leadId } });
   if (!lead) throw new Error("Lead not found");
   if (!lead.email) throw new Error("Lead has no email address");
@@ -66,6 +71,8 @@ export async function sendBulkEmails(
   leadIds: string[],
   onProgress?: (done: number) => void
 ) {
+  await requireAuthenticated();
+
   const results: { leadId: string; success: boolean; error?: string }[] = [];
 
   for (let i = 0; i < leadIds.length; i++) {
@@ -91,6 +98,8 @@ export async function sendBulkEmails(
 }
 
 export async function sendFollowUpEmail(leadId: string, followUpId: string) {
+  await requireAuthenticated();
+
   const lead = await prisma.lead.findUnique({
     where: { id: leadId },
     include: { emails: { orderBy: { sentAt: "asc" }, take: 1 } },

@@ -8,6 +8,7 @@ import Papa from "papaparse";
 import { importLeadsFromCSV } from "@/app/actions/leads";
 import { Upload, FileText, Check } from "lucide-react";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/client-errors";
 
 export function CSVImportDialog({
   open,
@@ -56,7 +57,7 @@ export function CSVImportDialog({
       onImport(rows);
       toast.success(`Imported ${rows.length} leads`);
     } catch (err) {
-      toast.error("Import failed");
+      toast.error(getErrorMessage(err, "Import failed"));
     } finally {
       setLoading(false);
     }

@@ -11,7 +11,9 @@ import {
   Map, MessageCircle, Gauge, AlertTriangle, Briefcase,
 } from "lucide-react";
 import { cn, getQualityColor, getQualityLabel } from "@/lib/utils";
+import { DEFAULT_SEARCH_PLACE } from "@/lib/search-defaults";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/client-errors";
 
 type DiscoveredLead = {
   placeId: string;
@@ -93,14 +95,14 @@ const QUALITY_ORDER: Record<string, number> = {
 };
 
 const QUICK_QUERIES = [
-  "restaurant warsaw",
-  "dentist krakow",
-  "construction company poznan",
-  "hairdresser wroclaw",
-  "mechanic gdansk",
-  "hotel lodz",
-  "law firm warsaw",
-  "furniture store katowice",
+  `restaurant ${DEFAULT_SEARCH_PLACE}`,
+  `dentist ${DEFAULT_SEARCH_PLACE}`,
+  `construction company ${DEFAULT_SEARCH_PLACE}`,
+  `hairdresser ${DEFAULT_SEARCH_PLACE}`,
+  `mechanic ${DEFAULT_SEARCH_PLACE}`,
+  `hotel ${DEFAULT_SEARCH_PLACE}`,
+  `law firm ${DEFAULT_SEARCH_PLACE}`,
+  `furniture store ${DEFAULT_SEARCH_PLACE}`,
 ];
 
 export function DiscoveryClient() {
@@ -179,7 +181,7 @@ export function DiscoveryClient() {
       await saveDiscoveredLeads([lead]);
       setSaved(p => new Set([...p, lead.placeId]));
       toast.success(`${lead.name} added`);
-    } catch { toast.error("Failed to save"); }
+    } catch (err) { toast.error(getErrorMessage(err, "Failed to save")); }
   };
 
   const handleSaveAll = async () => {
@@ -190,7 +192,7 @@ export function DiscoveryClient() {
       await saveDiscoveredLeads(unsaved);
       setSaved(p => new Set([...p, ...unsaved.map(r => r.placeId)]));
       toast.success(`${unsaved.length} leads saved`);
-    } catch { toast.error("Failed"); }
+    } catch (err) { toast.error(getErrorMessage(err, "Failed")); }
     finally { setSavingAll(false); }
   };
 
@@ -215,7 +217,7 @@ export function DiscoveryClient() {
               value={query}
               onChange={e => setQuery(e.target.value)}
               onKeyDown={e => e.key === "Enter" && handleSearch()}
-              placeholder="restaurant warsaw, dentist krakow, construction company…"
+              placeholder={`restaurant ${DEFAULT_SEARCH_PLACE}, dentist ${DEFAULT_SEARCH_PLACE}, construction company...`}
               className="pl-10 h-10 text-sm"
               autoFocus
             />

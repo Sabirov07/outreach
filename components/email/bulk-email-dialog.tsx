@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { sendBulkEmails } from "@/app/actions/email";
 import { Send, Loader2, CheckCircle, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/client-errors";
 
 type Result = { leadId: string; success: boolean; error?: string };
 
@@ -29,7 +31,7 @@ export function BulkEmailDialog({
       setResults(res);
       setDone(true);
     } catch (err) {
-      console.error(err);
+      toast.error(getErrorMessage(err, "Bulk email failed"));
     } finally {
       setRunning(false);
     }

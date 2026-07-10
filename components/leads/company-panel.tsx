@@ -16,6 +16,7 @@ import { EmailComposer } from "@/components/email/email-composer";
 import { updateLead, updateLeadStatus } from "@/app/actions/leads";
 import { sendFollowUpEmail } from "@/app/actions/email";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/client-errors";
 
 type Lead = {
   id: string;
@@ -77,23 +78,36 @@ export function CompanyPanel({ lead, onClose, onUpdate }: {
   }, [onClose]);
 
   const handleStatusChange = async (status: string) => {
-    await updateLeadStatus(lead.id, status as Parameters<typeof updateLeadStatus>[1]);
-    onUpdate({ ...lead, status } as Lead);
-    toast.success(`→ ${getStatusLabel(status)}`);
+    try {
+      await updateLeadStatus(lead.id, status as Parameters<typeof updateLeadStatus>[1]);
+      onUpdate({ ...lead, status } as Lead);
+      toast.success(`→ ${getStatusLabel(status)}`);
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to update status"));
+    }
   };
 
   const handleSaveNotes = async () => {
     setSavingNotes(true);
-    await updateLead(lead.id, { notes });
-    setSavingNotes(false);
-    onUpdate({ ...lead, notes } as Lead);
-    toast.success("Notes saved");
+    try {
+      await updateLead(lead.id, { notes });
+      onUpdate({ ...lead, notes } as Lead);
+      toast.success("Notes saved");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to save notes"));
+    } finally {
+      setSavingNotes(false);
+    }
   };
 
   const handleMarkContacted = async () => {
-    await updateLead(lead.id, { status: "CONTACTED", lastContacted: new Date() });
-    onUpdate({ ...lead, status: "CONTACTED", lastContacted: new Date() } as Lead);
-    toast.success("Marked as contacted");
+    try {
+      await updateLead(lead.id, { status: "CONTACTED", lastContacted: new Date() });
+      onUpdate({ ...lead, status: "CONTACTED", lastContacted: new Date() } as Lead);
+      toast.success("Marked as contacted");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to mark as contacted"));
+    }
   };
 
   const handleFollowUp = async () => {
@@ -108,7 +122,7 @@ export function CompanyPanel({ lead, onClose, onUpdate }: {
         followUps: lead.followUps.map(f => f.id === pending.id ? { ...f, sentAt: new Date() } : f),
         lastContacted: new Date(),
       } as Lead);
-    } catch { toast.error("Failed to send follow-up"); }
+    } catch (err) { toast.error(getErrorMessage(err, "Failed to send follow-up")); }
     finally { setSendingFollowUp(false); }
   };
 

@@ -53,7 +53,7 @@ model FollowUp {
 model Template {
   id        String   @id @default(cuid())
   name      String
-  language  String   @default("pl")
+  language  String   @default("en")
   subject   String
   body      String
   type      String   @default("outreach")

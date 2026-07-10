@@ -7,6 +7,7 @@ import { generateEmail, sendLeadEmail } from "@/app/actions/email";
 import { getTemplates } from "@/app/actions/templates";
 import { Send, Loader2, Check, Copy, Zap, Mail, X } from "lucide-react";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/client-errors";
 
 type Lead = {
   id: string;
@@ -52,8 +53,8 @@ export function EmailComposer({ lead, onSent }: {
       const result = await generateEmail(lead.id);
       setSubject(result.subject);
       setBody(result.body);
-    } catch {
-      toast.error("Failed to generate. Check OpenAI API key.");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to generate. Check OpenAI API key."));
     } finally {
       setGenerating(false);
     }
@@ -68,8 +69,8 @@ export function EmailComposer({ lead, onSent }: {
       setSent(true);
       onSent({ subject, body });
       toast.success("Email sent successfully!");
-    } catch {
-      toast.error("Failed to send. Check Resend API key.");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to send. Check Resend API key."));
     } finally {
       setSending(false);
     }

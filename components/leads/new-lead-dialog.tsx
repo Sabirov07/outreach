@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { createLead } from "@/app/actions/leads";
+import { DEFAULT_SEARCH_COUNTRY } from "@/lib/search-defaults";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/client-errors";
 
 type Lead = {
   id: string;
@@ -55,7 +57,7 @@ export function NewLeadDialog({
     website: "",
     email: "",
     phone: "",
-    country: "Poland",
+    country: DEFAULT_SEARCH_COUNTRY,
     industry: "",
     websiteQuality: "UNKNOWN",
     priority: "MEDIUM",
@@ -78,10 +80,10 @@ export function NewLeadDialog({
         priority: form.priority as "HIGH" | "MEDIUM" | "LOW",
       });
       onCreate({ ...lead, emails: [], followUps: [] } as Lead);
-      setForm({ companyName: "", website: "", email: "", phone: "", country: "Poland", industry: "", websiteQuality: "UNKNOWN", priority: "MEDIUM" });
+      setForm({ companyName: "", website: "", email: "", phone: "", country: DEFAULT_SEARCH_COUNTRY, industry: "", websiteQuality: "UNKNOWN", priority: "MEDIUM" });
       toast.success("Lead created");
     } catch (err) {
-      toast.error("Failed to create lead");
+      toast.error(getErrorMessage(err, "Failed to create lead"));
     } finally {
       setLoading(false);
     }

@@ -1,6 +1,6 @@
 import { LoginForm } from "@/app/login/login-form";
-import { AUTH_COOKIE_NAME, isAuthEnabled, isValidAuthToken, sanitizeRedirectPath } from "@/lib/auth";
-import { cookies } from "next/headers";
+import { sanitizeRedirectPath } from "@/lib/auth";
+import { getIsAuthenticated } from "@/lib/auth-server";
 import { redirect } from "next/navigation";
 
 type LoginPageProps = {
@@ -11,14 +11,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
   const nextPath = sanitizeRedirectPath(params?.next);
 
-  if (!isAuthEnabled()) {
-    redirect(nextPath);
-  }
-
-  const cookieStore = await cookies();
-  const token = cookieStore.get(AUTH_COOKIE_NAME)?.value;
-
-  if (await isValidAuthToken(token)) {
+  if (await getIsAuthenticated()) {
     redirect(nextPath);
   }
 

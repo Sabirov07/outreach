@@ -2,21 +2,24 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Toaster } from "sonner";
+import { getIsAuthenticated } from "@/lib/auth-server";
 
 export const metadata: Metadata = {
-  title: "Outreach — YourWebpage",
+  title: "Outreach — Preiumly",
   description: "Internal sales & outreach platform",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const isAuthenticated = await getIsAuthenticated();
+
   return (
     <html lang="en">
       <body className="flex h-screen overflow-hidden bg-[#f6f7f9] text-slate-900 antialiased">
-        <Sidebar />
+        <Sidebar isAuthenticated={isAuthenticated} />
         <main className="flex-1 min-w-0 overflow-hidden">
           {children}
         </main>

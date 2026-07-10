@@ -6,11 +6,13 @@ import {
   getPrismaConnectionHint,
   isPrismaConnectionError,
 } from "@/lib/prisma-errors";
+import { getIsAuthenticated } from "@/lib/auth-server";
 
 export const dynamic = "force-dynamic";
 
 export default async function TemplatesPage() {
-  const result = await seedDefaultTemplates()
+  const isAuthenticated = await getIsAuthenticated();
+  const result = await (isAuthenticated ? seedDefaultTemplates() : Promise.resolve())
     .then(() => getTemplates())
     .then(
       (templates) => ({ templates, hint: null }),

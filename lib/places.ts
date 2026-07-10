@@ -1,3 +1,11 @@
+import {
+  DEFAULT_SEARCH_COORDINATES,
+  DEFAULT_SEARCH_COUNTRY,
+  DEFAULT_SEARCH_LANGUAGE_CODE,
+  DEFAULT_SEARCH_RADIUS_METERS,
+  DEFAULT_SEARCH_REGION_CODE,
+} from "@/lib/search-defaults";
+
 export interface PlaceResult {
   placeId: string;
   name: string;
@@ -64,7 +72,14 @@ export async function searchPlaces(
       body: JSON.stringify({
         textQuery: query,
         maxResultCount: 20,
-        languageCode: "pl",
+        languageCode: DEFAULT_SEARCH_LANGUAGE_CODE,
+        regionCode: DEFAULT_SEARCH_REGION_CODE,
+        locationBias: {
+          circle: {
+            center: DEFAULT_SEARCH_COORDINATES,
+            radius: DEFAULT_SEARCH_RADIUS_METERS,
+          },
+        },
       }),
     }
   );
@@ -82,7 +97,7 @@ export async function searchPlaces(
   for (const place of searchData.places || []) {
     const country =
       (place.addressComponents as { types?: string[]; longText?: string }[] | undefined)
-        ?.find((c) => c.types?.includes("country"))?.longText || "Poland";
+        ?.find((c) => c.types?.includes("country"))?.longText || DEFAULT_SEARCH_COUNTRY;
 
     places.push({
       placeId: place.id,

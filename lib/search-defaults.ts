@@ -1,0 +1,10 @@
+export const DEFAULT_SEARCH_CITY = "New York";
+export const DEFAULT_SEARCH_COUNTRY = "USA";
+export const DEFAULT_SEARCH_PLACE = `${DEFAULT_SEARCH_CITY}, ${DEFAULT_SEARCH_COUNTRY}`;
+export const DEFAULT_SEARCH_REGION_CODE = "US";
+export const DEFAULT_SEARCH_LANGUAGE_CODE = "en";
+export const DEFAULT_SEARCH_COORDINATES = {
+  latitude: 40.7128,
+  longitude: -74.006,
+};
+export const DEFAULT_SEARCH_RADIUS_METERS = 50000;

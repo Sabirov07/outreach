@@ -7,6 +7,12 @@ import {
   type PlaceResult,
 } from "@/lib/places";
 import { prisma } from "@/lib/prisma";
+import {
+  DEFAULT_SEARCH_CITY,
+  DEFAULT_SEARCH_COUNTRY,
+  DEFAULT_SEARCH_PLACE,
+} from "@/lib/search-defaults";
+import { requireAuthenticated } from "@/lib/auth-server";
 import { revalidatePath } from "next/cache";
 import {
   getPlacesUsage,
@@ -25,12 +31,14 @@ export type DiscoveredResult = PlaceResult & {
   noWebsiteScore: number;
 };
 
-/** Normalize a query so "Restaurant  Warsaw" and "restaurant warsaw" share a cache row. */
+/** Normalize a query so repeated searches share a cache row. */
 function normalizeQuery(query: string): string {
   return query.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
 export async function discoverLeads(query: string) {
+  await requireAuthenticated();
+
   const key = normalizeQuery(query);
   if (!key) return { results: [] as DiscoveredResult[], usage: await getPlacesUsage(), cached: false };
 
@@ -112,10 +120,15 @@ export async function getDiscoveryUsage(): Promise<PlacesUsage> {
 /**
  * Best-effort industry guess from the search query, used only when Google
  * doesn't return a place type. Strips a trailing city/location word so that
- * e.g. "restaurant warsaw" -> "Restaurant".
+ * e.g. "restaurant New York, USA" -> "Restaurant".
  */
 function deriveIndustry(query: string): string | undefined {
-  const words = query.trim().split(/\s+/);
+  const strippedQuery = query
+    .replace(new RegExp(`${DEFAULT_SEARCH_PLACE}$`, "i"), "")
+    .replace(new RegExp(`${DEFAULT_SEARCH_CITY}$`, "i"), "")
+    .replace(/,\s*$/, "")
+    .trim();
+  const words = strippedQuery.split(/\s+/);
   if (words.length === 0 || !words[0]) return undefined;
   // Assume the last token is a location when the query has 2+ words.
   const typeWords = words.length > 1 ? words.slice(0, -1) : words;
@@ -138,6 +151,8 @@ export async function saveDiscoveredLeads(
     industry?: string;
   }>
 ) {
+  await requireAuthenticated();
+
   const saved = [];
 
   for (const lead of leads) {
@@ -153,7 +168,7 @@ export async function saveDiscoveredLeads(
         website: lead.website || null,
         websiteQuality: lead.websiteQuality,
         phone: lead.phone || null,
-        country: lead.country || "Poland",
+        country: lead.country || DEFAULT_SEARCH_COUNTRY,
         industry: lead.industry || null,
         googlePlaceId: lead.placeId,
         googleRating: lead.rating || null,

@@ -10,6 +10,7 @@ import { createTemplate, updateTemplate, deleteTemplate } from "@/app/actions/te
 import { Plus, Edit2, Trash2, FileText, Mail, Globe } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/client-errors";
 
 type Template = {
   id: string;
@@ -21,8 +22,8 @@ type Template = {
 };
 
 const LANG_OPTIONS = [
-  { value: "pl", label: "🇵🇱 Polish" },
   { value: "en", label: "🇬🇧 English" },
+  { value: "pl", label: "🇵🇱 Polish" },
 ];
 
 const TYPE_OPTIONS = [
@@ -30,7 +31,7 @@ const TYPE_OPTIONS = [
   { value: "followup", label: "Follow-up" },
 ];
 
-const emptyForm = { name: "", language: "pl", subject: "", body: "", type: "outreach" };
+const emptyForm = { name: "", language: "en", subject: "", body: "", type: "outreach" };
 
 export function TemplatesClient({ initialTemplates }: { initialTemplates: Template[] }) {
   const [templates, setTemplates] = useState(initialTemplates);
@@ -59,16 +60,20 @@ export function TemplatesClient({ initialTemplates }: { initialTemplates: Templa
         toast.success("Template created");
       }
       setShowNew(false);
-    } catch { toast.error("Failed to save"); }
+    } catch (err) { toast.error(getErrorMessage(err, "Failed to save")); }
     finally { setSaving(false); }
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm("Delete this template?")) return;
-    await deleteTemplate(id);
-    setTemplates(prev => prev.filter(t => t.id !== id));
-    if (selected?.id === id) setSelected(templates.find(t => t.id !== id) || null);
-    toast.success("Deleted");
+    try {
+      await deleteTemplate(id);
+      setTemplates(prev => prev.filter(t => t.id !== id));
+      if (selected?.id === id) setSelected(templates.find(t => t.id !== id) || null);
+      toast.success("Deleted");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to delete"));
+    }
   };
 
   const typeIcon = (type: string) => type === "followup"
@@ -182,7 +187,7 @@ export function TemplatesClient({ initialTemplates }: { initialTemplates: Templa
             </div>
 
             <p className="mt-4 text-xs text-slate-400">
-              Use <code className="text-slate-500">[Nazwa firmy]</code> or <code className="text-slate-500">[Company Name]</code> as placeholders — auto-replaced when sending.
+              Use <code className="text-slate-500">[Company Name]</code> as a placeholder — auto-replaced when sending.
             </p>
           </div>
         ) : (

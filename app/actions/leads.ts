@@ -1,6 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { requireAuthenticated } from "@/lib/auth-server";
 import { revalidatePath } from "next/cache";
 
 // Cache leads for 30 seconds to reduce DB load
@@ -106,6 +107,8 @@ export async function createLead(data: {
   googleRating?: number | null;
   googlePlaceId?: string | null;
 }) {
+  await requireAuthenticated();
+
   const lead = await prisma.lead.create({ data });
   // Clear cache
   LeadsCache.data = null;
@@ -127,6 +130,8 @@ export async function updateLead(id: string, data: {
   googleRating?: number | null;
   lastContacted?: Date | null;
 }) {
+  await requireAuthenticated();
+
   const lead = await prisma.lead.update({
     where: { id },
     data,
@@ -138,6 +143,8 @@ export async function updateLead(id: string, data: {
 }
 
 export async function updateLeadStatus(id: string, status: string) {
+  await requireAuthenticated();
+
   const lead = await prisma.lead.update({
     where: { id },
     data: { status, lastContacted: new Date() },
@@ -149,6 +156,8 @@ export async function updateLeadStatus(id: string, status: string) {
 }
 
 export async function deleteLeads(ids: string[]) {
+  await requireAuthenticated();
+
   await prisma.lead.deleteMany({
     where: { id: { in: ids } },
   });
@@ -166,6 +175,8 @@ export async function importLeadsFromCSV(leads: Array<{
   industry?: string;
   notes?: string;
 }>) {
+  await requireAuthenticated();
+
   const created = await prisma.lead.createMany({
     data: leads.map(lead => ({
       companyName: lead.companyName,

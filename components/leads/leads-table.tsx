@@ -13,9 +13,10 @@ import {
 } from "@tanstack/react-table";
 import {
   ArrowUpDown, ArrowUp, ArrowDown, Plus, Trash2,
-  Send, Clock, Star, Upload, Search, SlidersHorizontal, List,
-  ArrowDownUp, ChevronDown, MoreHorizontal,
+  Send, Clock, Star, Upload, Search, SlidersHorizontal,
+  ArrowDownUp, Kanban, MoreHorizontal,
 } from "lucide-react";
+import Link from "next/link";
 import {
   cn, getStatusLabel, getQualityLabel, getStatusPillLight,
   getQualityPillLight, getPriorityColor, needsFollowUp,
@@ -28,6 +29,7 @@ import { CSVImportDialog } from "@/components/leads/csv-import-dialog";
 import { BulkEmailDialog } from "@/components/email/bulk-email-dialog";
 import { deleteLeads } from "@/app/actions/leads";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/client-errors";
 
 type Lead = {
   id: string;
@@ -76,6 +78,13 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
   const [showCSVImport, setShowCSVImport] = useState(false);
   const [showBulkEmail, setShowBulkEmail] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    const focusSearch = () => searchInputRef.current?.focus();
+    window.addEventListener("leads:focus-search", focusSearch);
+    return () => window.removeEventListener("leads:focus-search", focusSearch);
+  }, []);
 
   const filteredLeads = React.useMemo(() => {
     return leads.filter(l => {
@@ -215,10 +224,14 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
 
   const handleDelete = async () => {
     if (!selectedIds.length || !confirm(`Delete ${selectedIds.length} lead(s)?`)) return;
-    await deleteLeads(selectedIds);
-    setLeads(prev => prev.filter(l => !selectedIds.includes(l.id)));
-    setRowSelection({});
-    toast.success(`Deleted ${selectedIds.length} lead(s)`);
+    try {
+      await deleteLeads(selectedIds);
+      setLeads(prev => prev.filter(l => !selectedIds.includes(l.id)));
+      setRowSelection({});
+      toast.success(`Deleted ${selectedIds.length} lead(s)`);
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to delete leads"));
+    }
   };
 
   const handleLeadUpdate = useCallback((updated: Lead) => {
@@ -268,6 +281,7 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
           <div className="relative">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 pointer-events-none" />
             <input
+              ref={searchInputRef}
               placeholder="Search…"
               value={globalFilter}
               onChange={e => setGlobalFilter(e.target.value)}
@@ -315,9 +329,13 @@ export function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
             </div>
           )}
 
-          <div className="hidden lg:flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 h-9 text-sm font-medium text-slate-600">
-            <List className="h-3.5 w-3.5" /> List View <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
-          </div>
+          <Link
+            href="/pipeline"
+            className="hidden h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 lg:flex"
+            title="Open board view"
+          >
+            <Kanban className="h-3.5 w-3.5" /> Board View
+          </Link>
 
           <button onClick={() => setShowCSVImport(true)}
             className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 h-9 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
